@@ -2,1291 +2,950 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CPSCL - Marks Entry Portal</title>
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CPSCL Teacher Portal</title>
+    <!-- Modern Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
     <style>
         :root {
-            --primary: #059669;
-            --primary-dark: #047857;
-            --primary-light: #ecfdf5;
-            --primary-border: #a7f3d0;
-            --bg-body: #f4fbf7;
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #eef2ff;
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-300: #cbd5e1;
+            --slate-400: #94a3b8;
+            --slate-600: #475569;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
         }
 
-        * {
-            box-sizing: border-box;
-            font-family: 'Plus Jakarta Sans', sans-serif !important;
-            -webkit-tap-highlight-color: transparent;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: #f8fafc; color: var(--slate-900); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 75px; }
 
-        input, select, textarea {
-            user-select: text !important;
-            -webkit-user-select: text !important;
-        }
+        /* Modern App Header */
+        header { background: #ffffff; border-bottom: 1px solid var(--slate-200); padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 90; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .app-brand { display: flex; align-items: center; gap: 10px; }
+        .app-logo { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.1rem; box-shadow: 0 4px 10px rgba(99,102,241,0.3); }
+        .app-title h1 { font-size: 0.95rem; font-weight: 800; color: var(--slate-900); line-height: 1.2; }
+        .app-title span { font-size: 0.7rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
 
-        body {
-            background-color: var(--bg-body);
-            padding-bottom: 95px;
-            color: #0f172a;
-        }
+        .container { width: 100%; max-width: 650px; margin: 0 auto; padding: 16px; flex: 1; }
+        
+        /* Modern Native App Cards */
+        .app-card { background: #ffffff; border: 1.5px solid var(--slate-200); border-radius: 20px; padding: 20px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .card-title { font-size: 1.05rem; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 8px; }
 
-        .icon-svg {
-            width: 15px;
-            height: 15px;
-            fill: currentColor;
-            display: inline-block;
-            vertical-align: -2px;
-        }
+        /* Native App Bottom Navigation Bar */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 65px; background: #ffffff; border-top: 1.5px solid var(--slate-200); display: flex; justify-content: space-around; align-items: center; z-index: 100; box-shadow: 0 -4px 16px rgba(0,0,0,0.04); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--slate-400); font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: 0.2s; border: none; background: transparent; padding: 8px 16px; border-radius: 12px; }
+        .nav-item i { font-size: 1.2rem; transition: 0.2s; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active i { transform: translateY(-2px); }
 
-        /* --- 100% In-App Centered Modal Dialog --- */
-        .custom-modal-overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(4px);
-            z-index: 999999;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            animation: fadeInOverlay 0.2s ease-out;
-        }
-        @keyframes fadeInOverlay {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        .custom-modal-box {
-            background: #ffffff;
-            border-radius: 20px;
-            padding: 24px 20px 20px 20px;
-            width: 100%;
-            max-width: 320px;
-            text-align: center;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
-            border: 1.5px solid #d1fae5;
-            animation: scaleInModal 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        @keyframes scaleInModal {
-            from { transform: scale(0.9); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-        .modal-icon-wrap {
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 12px;
-        }
-        .modal-icon-wrap.success {
-            background: #ecfdf5;
-            color: #059669;
-            border: 1.5px solid #a7f3d0;
-        }
-        .modal-icon-wrap.error {
-            background: #fef2f2;
-            color: #dc2626;
-            border: 1.5px solid #fecaca;
-        }
-        .modal-title-text {
-            font-size: 1.15rem;
-            font-weight: 800;
-            margin: 0 0 4px 0;
-            color: #0f172a;
-        }
-        .modal-sub-text {
-            font-size: 0.86rem;
-            color: #64748b;
-            margin: 0 0 18px 0;
-            font-weight: 500;
-            line-height: 1.35;
-        }
-        .modal-ok-btn {
-            background: var(--primary);
-            color: #ffffff;
-            border: none;
-            border-radius: 50px;
-            padding: 10px 32px;
-            font-size: 0.92rem;
-            font-weight: 700;
-            cursor: pointer;
-            width: 100%;
-            box-shadow: 0 3px 10px rgba(5, 150, 105, 0.2);
-            transition: all 0.15s;
-        }
-        .modal-ok-btn:active {
-            background: var(--primary-dark);
-            transform: scale(0.98);
-        }
-        .modal-dual-btns {
-            display: flex;
-            gap: 10px;
-        }
-        .modal-cancel-btn {
-            background: #f1f5f9;
-            color: #475569;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 50px;
-            padding: 10px;
-            font-size: 0.90rem;
-            font-weight: 700;
-            cursor: pointer;
-            flex: 1;
-        }
-        .modal-confirm-btn {
-            background: #dc2626;
-            color: #ffffff;
-            border: none;
-            border-radius: 50px;
-            padding: 10px;
-            font-size: 0.90rem;
-            font-weight: 700;
-            cursor: pointer;
-            flex: 1;
-            box-shadow: 0 3px 10px rgba(220, 38, 38, 0.2);
-        }
+        /* Form Controls */
+        .form-group { margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 0.82rem; font-weight: 700; color: var(--slate-600); }
+        .form-control { width: 100%; height: 48px; border: 1.5px solid var(--slate-200); border-radius: 14px; padding: 0 16px; font-size: 0.95rem; outline: none; background: #fff; transition: 0.2s; color: var(--slate-900); font-weight: 600; }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+        
+        /* Modern Buttons */
+        .btn { height: 46px; border-radius: 14px; border: none; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; text-decoration: none; padding: 0 20px; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #fff; width: 100%; box-shadow: 0 4px 12px rgba(99,102,241,0.25); }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-success { background: linear-gradient(135deg, var(--success) 0%, #059669 100%); color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,0.25); }
+        .btn-ghost { background: var(--slate-100); color: var(--slate-600); }
+        .btn-ghost:active { background: var(--slate-200); }
 
-        .app-header {
-            background: linear-gradient(135deg, #064e3b, #059669);
-            color: white;
-            padding: 16px 14px 14px 14px;
-            border-radius: 0 0 24px 24px;
-            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.15);
-            text-align: center;
-        }
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .stat-card { background: #ffffff; border: 1.5px solid var(--slate-200); border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 12px; }
+        .stat-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .stat-meta h4 { font-size: 1.25rem; font-weight: 800; color: var(--slate-900); line-height: 1.1; }
+        .stat-meta span { font-size: 0.72rem; font-weight: 700; color: var(--slate-400); text-transform: uppercase; }
 
-        .school-logo {
-            width: 58px;
-            height: 58px;
-            object-fit: contain;
-            background: #ffffff;
-            border-radius: 50%;
-            padding: 4px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-            margin-bottom: 6px;
-        }
+        /* Duty Cards */
+        .duty-card { background: #ffffff; border: 1.5px solid var(--slate-200); border-radius: 18px; padding: 16px; margin-bottom: 12px; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .duty-card:hover { border-color: var(--primary); box-shadow: 0 4px 14px rgba(99,102,241,0.08); }
+        .duty-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .duty-header h4 { font-size: 1rem; font-weight: 800; color: var(--slate-900); }
+        .duty-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+        .tag-pill { font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 50px; }
+        .tag-exam { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .tag-group { background: var(--success-light); color: var(--success); border: 1px solid #a7f3d0; }
+        .tag-status-done { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-weight: 800; }
+        .tag-status-pending { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-weight: 800; }
 
-        .exam-badge {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            border-radius: 20px;
-            padding: 3px 14px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            margin-top: 4px;
-        }
+        /* Modern Student Mark Entry Row */
+        .student-row { display: flex; justify-content: space-between; align-items: center; background: #ffffff; border: 1.5px solid var(--slate-200); padding: 12px 14px; border-radius: 16px; margin-bottom: 8px; transition: 0.15s; }
+        .student-row:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+        .student-info { display: flex; flex-direction: column; gap: 2px; }
+        .student-name { font-size: 0.88rem; font-weight: 800; color: var(--slate-900); }
+        .student-id { font-size: 0.74rem; font-weight: 700; color: var(--slate-400); }
+        .mark-input { width: 70px; height: 42px; border: 1.5px solid var(--slate-200); border-radius: 12px; text-align: center; font-size: 1.05rem; font-weight: 800; color: var(--slate-900); outline: none; background: var(--slate-50); transition: 0.2s; }
+        .mark-input:focus { border-color: var(--primary); background: #ffffff; }
 
-        .card-custom {
-            background: #ffffff;
-            border: 1.5px solid #d1fae5;
-            border-radius: 18px;
-            padding: 14px;
-            margin-bottom: 10px;
-            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.03);
-        }
+        /* Floating Save Bar */
+        .floating-action-bar { position: sticky; bottom: 75px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1.5px solid var(--slate-200); padding: 10px 16px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; z-index: 80; margin-top: 15px; }
 
-        .student-row-card {
-            background: #ffffff;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 9px 12px;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            transition: 0.15s ease;
-        }
+        /* In-App Floating Toast */
+        #toastContainer { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; width: 90%; max-width: 400px; pointer-events: none; }
+        .toast { pointer-events: auto; background: #ffffff; border-radius: 16px; padding: 14px 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 12px; animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; font-size: 0.88rem; font-weight: 700; border: 1px solid var(--slate-200); }
+        .toast.success { border-left: 5px solid var(--success); color: #065f46; }
+        .toast.error { border-left: 5px solid var(--danger); color: #991b1b; }
+        .toast.info { border-left: 5px solid var(--primary); color: #3730a3; }
+        @keyframes toastSlideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
 
-        .student-row-card:focus-within {
-            border-color: var(--primary);
-            background-color: #f0fdf4;
-            box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.1);
-        }
-
-        .student-row-card.hidden { display: none !important; }
-
-        .sl-badge {
-            background-color: var(--primary-light);
-            color: var(--primary-dark);
-            font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            min-width: 38px;
-            text-align: center;
-            border: 1px solid var(--primary-border);
-        }
-
-        .student-title {
-            font-size: 0.90rem;
-            font-weight: 700;
-            color: #0f172a;
-            margin-bottom: 2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .student-sub {
-            font-size: 0.74rem;
-            color: #64748b;
-        }
-
-        .mark-input {
-            width: 72px;
-            height: 42px;
-            border-radius: 10px;
-            border: 1.5px solid #cbd5e1;
-            text-align: center;
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: var(--primary-dark);
-            outline: none;
-            background: #ffffff;
-            flex-shrink: 0;
-            transition: border-color 0.2s, background-color 0.2s;
-        }
-
-        .mark-input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
-        }
-
-        .mark-input.input-error {
-            border-color: #dc2626 !important;
-            background-color: #fee2e2 !important;
-            color: #dc2626 !important;
-        }
-
-        .mark-input:disabled {
-            background: #f1f5f9;
-            color: #94a3b8;
-            border-color: #e2e8f0;
-        }
-
-        .pin-box {
-            max-width: 170px;
-            letter-spacing: 6px;
-            font-size: 1.5rem;
-            text-align: center;
-            font-weight: bold;
-            border-radius: 14px;
-            border: 2px solid var(--primary);
-        }
-
-        .fixed-bottom-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(8px);
-            padding: 10px 16px;
-            box-shadow: 0 -3px 12px rgba(0,0,0,0.06);
-            z-index: 1000;
-        }
-
-        .save-btn {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 25px;
-            padding: 11px;
-            font-weight: 700;
-            font-size: 0.95rem;
-            width: 100%;
-            max-width: 480px;
-            box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.2s;
-        }
-        .save-btn:active {
-            background-color: var(--primary-dark);
-            transform: scale(0.98);
-        }
-        .save-btn:disabled {
-            background-color: #94a3b8;
-            box-shadow: none;
-            cursor: not-allowed;
-        }
-
-        .search-wrap {
-            position: relative;
-            margin-bottom: 8px;
-        }
-        .search-wrap .search-icon {
-            position: absolute;
-            left: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-        }
-        .search-inp {
-            width: 100%;
-            padding: 8px 12px 8px 34px;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 10px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            outline: none;
-        }
-        .search-inp:focus { border-color: var(--primary); }
-
-        .rule-note {
-            background: #fffbeb;
-            border-left: 4px solid #f59e0b;
-            padding: 7px 10px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            color: #92400e;
-            margin-bottom: 8px;
-        }
-
-        .locked-alert {
-            background: #fee2e2;
-            border: 1px solid #fca5a5;
-            color: #991b1b;
-            padding: 10px;
-            border-radius: 10px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            text-align: center;
-            margin-bottom: 10px;
-        }
-
-        .btn-soft-pill {
-            background: var(--primary-light);
-            color: var(--primary-dark);
-            border: 1px solid var(--primary-border);
-            border-radius: 50px;
-            padding: 4px 12px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            transition: 0.15s ease;
-        }
-        .btn-soft-pill:hover {
-            background: #d1fae5;
-        }
-
-        /* --- Print Specific CSS (Zero Roll) --- */
-        .printable-sheet { display: none; }
-        @media print {
-            @page { size: portrait; margin: 8mm; }
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            body { background: #ffffff !important; padding: 0 !important; color: #000000 !important; }
-            .app-header, .container, .fixed-bottom-bar, .custom-modal-overlay { display: none !important; }
-            .printable-sheet { display: block !important; }
-            .print-header { text-align: center; margin-bottom: 14px; }
-            .print-logo { width: 55px; height: 55px; margin-bottom: 4px; }
-            .print-header h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: uppercase; color: #000; }
-            .print-header h4 { font-size: 13px; font-weight: 700; margin: 0 0 10px; color: #1e40af; }
-            .print-meta-grid { display: flex; justify-content: space-around; font-size: 11px; padding: 6px 10px; border: 1px solid #222; background: #f8fafc; font-weight: 600; margin-bottom: 12px; }
-            .print-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-            .print-table th, .print-table td { border: 1px solid #222 !important; padding: 5px 6px; text-align: center; color: #000; }
-            .print-table th { background: #f1f5f9 !important; font-weight: 800; }
-            .print-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 45px; font-size: 11px; }
-            .signature-box { text-align: center; width: 190px; }
-            .signature-box .sig-line { border-top: 1px solid #000; margin-bottom: 4px; }
-        }
+        .spinner { display: flex; justify-content: center; align-items: center; padding: 40px; color: var(--primary); font-size: 1.8rem; }
     </style>
 </head>
 <body>
 
-    <!-- 100% In-App Centered Modal Dialog -->
-    <div id="customModalOverlay" class="custom-modal-overlay">
-        <div class="custom-modal-box">
-            <div id="modalIconWrap" class="modal-icon-wrap success">
-                <svg class="icon-svg" style="width:26px; height:26px;" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+    <!-- Toast Notification Container -->
+    <div id="toastContainer"></div>
+
+    <!-- App Header -->
+    <header>
+        <div class="app-brand">
+            <div class="app-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div class="app-title">
+                <h1>CPSCL Lalmonirhat</h1>
+                <span>Teacher Evaluation &amp; Marks Portal</span>
             </div>
-            <h5 id="modalTitleText" class="modal-title-text">Saved!</h5>
-            <p id="modalSubText" class="modal-sub-text">Marks updated successfully.</p>
+        </div>
+        <div id="headerUserChip"></div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main class="container" id="appMainView">
+        <div class="spinner"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+    </main>
+
+    <!-- Native App Bottom Navigation Bar -->
+    <nav class="bottom-nav" id="appBottomNav" style="display:none;">
+        <button class="nav-item active" id="navDuties" onclick="window.portalSwitchNav('duties')">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>Active Duties</span>
+        </button>
+        <button class="nav-item" id="navHistory" onclick="window.portalSwitchNav('history')">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Duty History</span>
+        </button>
+        <button class="nav-item" id="navProfile" onclick="window.portalSwitchNav('profile')">
+            <i class="fa-solid fa-user-gear"></i>
+            <span>Security PIN</span>
+        </button>
+    </nav>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const DB = "https://mousumi-computer-default-rtdb.firebaseio.com";
+            const TEACHER_PATHS = ['teachers', 'cpscl_teachers', 'cpscl_teacher_directory'];
+
+            // Normalization & Key Helpers
+            const normMobile = m => String(m || '').replace(/[^0-9]/g, '').slice(-11);
             
-            <div id="modalSingleBtnWrap">
-                <button type="button" class="modal-ok-btn" onclick="closeCustomModal()">OK</button>
-            </div>
-
-            <div id="modalDualBtnWrap" class="modal-dual-btns" style="display: none;">
-                <button type="button" class="modal-cancel-btn" onclick="closeCustomModal()">Cancel</button>
-                <button type="button" class="modal-confirm-btn" id="modalConfirmActionBtn">Reset</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Header -->
-    <div class="app-header mb-3">
-        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg-795xmOcuKYH8wjija8JrA-qVjfOp_4KieeZ1pOQJaqX2uXsqGLMo09AXsGGsfGjH9LpK5fPlUNGbebFguiAzPC_YvbRXcHePj7cORQd6GMxDUg-LCeXtmNkccGI2K4Hv73PJqJkGX0Ju9N4knQuqKOAImqB6qy_WWFXpKeIaQhRgk7YbLqBLpCmL0cio/s1600/%E0%A6%95%E0%A7%8D%E0%A6%AF%E0%A6%AA%E0%A6%BE%E0%A6%A8%E0%A7%8D%E0%A6%9F%E0%A6%A8%E0%A6%AE%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%9F_%E0%A6%AA%E0%A6%BE%E0%A6%AC%E0%A6%B2%E0%A6%BF%E0%A6%95_%E0%A6%B8%E0%A7%8D%E0%A6%9F%E0%A7%81%E0%A6%B2_%E0%A6%93_%E0%A6%95%E0%A6%B2%E0%A7%87%E0%A6%9C_%E0%A6%B2%E0%A6%BE%E0%A6%B2%E0%A6%AE%E0%A6%A8%E0%A6%BF%E0%A6%B0%E0%A6%B9%E0%A6%BE%E0%A6%9F%E0%A7%87%E0%A6%B0_%E0%A6%B2%E0%A7%8B%E0%A6%97%E0%A7%8B.png" alt="CPSCL Logo" class="school-logo">
-        <h6 class="mb-0 fw-bold" style="font-size: 0.95rem;">Cantonment Public School & College Lalmonirhat</h6>
-        <div class="exam-badge" id="liveExamName">Loading...</div>
-    </div>
-
-    <div class="container" style="max-width: 480px;">
-
-        <!-- Lock Alert -->
-        <div id="examLockedAlert" class="locked-alert" style="display:none;">
-            <svg class="icon-svg me-1" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-            Entry Closed by Admin
-        </div>
-
-        <!-- Examination, Group & Subject Selection -->
-        <div class="card-custom">
-            <div class="mb-2">
-                <label class="form-label small fw-bold text-muted mb-1 d-flex align-items-center gap-1">
-                    <svg class="icon-svg" style="fill: var(--primary);" viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>
-                    Select Examination
-                </label>
-                <select class="form-select form-select-sm fw-bold" id="examSelect" onchange="onExamChanged()" style="border: 1.5px solid var(--primary); color: var(--primary-dark); border-radius: 8px;">
-                    <option value="">-- Choose Examination --</option>
-                </select>
-            </div>
-
-            <div class="row g-2">
-                <div class="col-6">
-                    <label class="form-label small fw-bold text-muted mb-1">Group / Section</label>
-                    <select class="form-select form-select-sm" id="groupSelect" onchange="onGroupChanged()">
-                        <option value="">-- Select Group --</option>
-                    </select>
-                </div>
-                <div class="col-6">
-                    <label class="form-label small fw-bold text-muted mb-1">Subject</label>
-                    <select class="form-select form-select-sm" id="subjectSelect" onchange="onSubjectSelected()">
-                        <option value="">-- Select Subject --</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- PIN Card -->
-        <div id="pinCard" class="card-custom text-center p-4" style="display: none;">
-            <div id="setPinView" style="display: none;">
-                <div class="mb-2">
-                    <svg class="icon-svg" style="width: 38px; height: 38px; fill: #d97706;" viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
-                </div>
-                <h6 class="fw-bold text-dark mb-1">Set 4-Digit Secret PIN</h6>
-                <p class="small text-muted mb-3">No PIN set for this subject. Enter a 4-digit PIN:</p>
-                <input type="password" id="newPin" class="form-control pin-box mx-auto mb-3" maxlength="4" placeholder="••••" inputmode="numeric">
-                <button type="button" class="btn btn-success w-100 rounded-pill fw-bold" style="background: var(--primary); border: none;" onclick="saveNewPin()">Save PIN & Open</button>
-            </div>
-
-            <div id="enterPinView" style="display: none;">
-                <div class="mb-2">
-                    <svg class="icon-svg" style="width: 38px; height: 38px; fill: var(--primary);" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-                </div>
-                <h6 class="fw-bold text-dark mb-1">Subject PIN Protected</h6>
-                <p class="small text-muted mb-3">Enter the 4-digit PIN for this subject:</p>
-                <input type="password" id="inputPin" class="form-control pin-box mx-auto mb-2" maxlength="4" placeholder="••••" inputmode="numeric">
-                <div id="pinError" class="text-danger small mb-2 fw-bold" style="display: none;">Incorrect PIN! Try again.</div>
-                <button type="button" class="btn btn-success w-100 rounded-pill fw-bold" style="background: var(--primary); border: none;" onclick="verifyPin()">Unlock Entry</button>
-            </div>
-        </div>
-
-        <!-- Marks Entry Section -->
-        <div id="entrySection" style="display: none;">
-            <div class="rule-note d-flex align-items-center justify-content-between">
-                <div>
-                    <svg class="icon-svg me-1" style="fill: #92400e;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-                    Absent/Zero = <strong>0</strong> | Full Mark: <strong id="maxMarkDisplay">20</strong>
-                </div>
-                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 fw-bold d-inline-flex align-items-center gap-1" onclick="clearScreenMarks()" id="clearAllBtn" style="font-size:0.75rem;">
-                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-                    Reset
-                </button>
-            </div>
-
-            <div class="search-wrap">
-                <span class="search-icon">
-                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                </span>
-                <input type="text" id="studentSearchInp" class="search-inp" placeholder="Search by Name or ID..." oninput="filterStudentsOnTheFly()">
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center mb-2 px-1">
-                <span class="badge rounded-pill px-3 py-2" id="statusBadge" style="background: var(--primary-light); color: var(--primary-dark); border: 1px solid var(--primary-border);">Active</span>
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn-soft-pill" onclick="downloadMarksPDF()" title="Download PDF or Print Marks Sheet">
-                        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
-                        PDF Sheet
-                    </button>
-                    <button type="button" class="btn-soft-pill" onclick="lockCurrentSubject()">
-                        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-                        Lock
-                    </button>
-                </div>
-            </div>
-
-            <form id="marksForm" onsubmit="event.preventDefault(); saveAllMarks();">
-                <div id="studentsContainer"></div>
-
-                <div class="fixed-bottom-bar text-center">
-                    <button type="submit" class="save-btn" id="saveBtnEl">
-                        <svg class="icon-svg" style="fill:white;" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
-                        Save Marks
-                    </button>
-                </div>
-            </form>
-        </div>
-
-    </div>
-
-    <!-- Printable Official Marks Sheet -->
-    <div id="printableMarksSheet" class="printable-sheet">
-        <div class="print-header">
-            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg-795xmOcuKYH8wjija8JrA-qVjfOp_4KieeZ1pOQJaqX2uXsqGLMo09AXsGGsfGjH9LpK5fPlUNGbebFguiAzPC_YvbRXcHePj7cORQd6GMxDUg-LCeXtmNkccGI2K4Hv73PJqJkGX0Ju9N4knQuqKOAImqB6qy_WWFXpKeIaQhRgk7YbLqBLpCmL0cio/s1600/%E0%A6%95%E0%A7%8D%E0%A6%AF%E0%A6%AA%E0%A6%BE%E0%A6%A8%E0%A7%8D%E0%A6%9F%E0%A6%A8%E0%A6%AE%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%9F_%E0%A6%AA%E0%A6%BE%E0%A6%AC%E0%A6%B2%E0%A6%BF%E0%A6%95_%E0%A6%B8%E0%A7%8D%E0%A6%9F%E0%A7%81%E0%A6%B2_%E0%A6%93_%E0%A6%95%E0%A6%B2%E0%A7%87%E0%A6%9C_%E0%A6%B2%E0%A6%BE%E0%A6%B2%E0%A6%AE%E0%A6%A8%E0%A6%BF%E0%A6%B0%E0%A6%B9%E0%A6%BE%E0%A6%9F%E0%A7%87%E0%A6%B0_%E0%A6%B2%E0%A7%8B%E0%A6%97%E0%A7%8B.png" class="print-logo" alt="CPSCL Logo">
-            <h3>CANTONMENT PUBLIC SCHOOL AND COLLEGE LALMONIRHAT</h3>
-            <h4 id="printExamTitle">Examination Marks Sheet</h4>
-            <div class="print-meta-grid">
-                <div><strong>Class:</strong> <span id="printClassVal">-</span></div>
-                <div><strong>Group:</strong> <span id="printGroupVal">-</span></div>
-                <div><strong>Subject:</strong> <span id="printSubjectVal">-</span></div>
-                <div><strong>Full Marks:</strong> <span id="printFullMarkVal">-</span></div>
-            </div>
-        </div>
-        <table class="print-table">
-            <thead>
-                <tr>
-                    <th style="width: 8%;">SL</th>
-                    <th style="width: 25%;">Student ID</th>
-                    <th style="text-align: left; padding-left: 10px;">Student Name</th>
-                    <th style="width: 25%;">Obtained Marks</th>
-                </tr>
-            </thead>
-            <tbody id="printTableBody"></tbody>
-        </table>
-        <div class="print-footer">
-            <div>Printed Date: <span id="printDateVal"></span></div>
-            <div class="signature-box">
-                <div class="sig-line"></div>
-                <strong>Subject Teacher's Signature</strong>
-            </div>
-        </div>
-    </div>
-
-    <!-- Firebase SDK v10 (Realtime Cloud Connection) -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyA1PhRiTkICNCd8sA4he3ZxKjHtIzM0d5E",
-            authDomain: "mousumi-computer.firebaseapp.com",
-            databaseURL: "https://mousumi-computer-default-rtdb.firebaseio.com",
-            projectId: "mousumi-computer",
-            storageBucket: "mousumi-computer.firebasestorage.app",
-            messagingSenderId: "104820462623",
-            appId: "1:104820462623:web:e3abae9533cc841463712a",
-            measurementId: "G-EPYJ70W97Z"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        const auth = getAuth(app);
-        signInAnonymously(auth).catch(() => {});
-
-        function showInAppModal(title, sub, type = 'success') {
-            const overlay = document.getElementById('customModalOverlay');
-            const iconWrap = document.getElementById('modalIconWrap');
-            const titleEl = document.getElementById('modalTitleText');
-            const subEl = document.getElementById('modalSubText');
-            const singleWrap = document.getElementById('modalSingleBtnWrap');
-            const dualWrap = document.getElementById('modalDualBtnWrap');
-            if (!overlay) return;
-
-            iconWrap.className = `modal-icon-wrap ${type}`;
-            if (type === 'success') {
-                iconWrap.innerHTML = `<svg class="icon-svg" style="width:26px; height:26px;" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`;
-            } else {
-                iconWrap.innerHTML = `<svg class="icon-svg" style="width:26px; height:26px;" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>`;
-            }
-            titleEl.innerText = title;
-            subEl.innerText = sub;
-
-            singleWrap.style.display = 'block';
-            dualWrap.style.display = 'none';
-
-            overlay.style.display = 'flex';
-        }
-
-        function showConfirmModal(title, sub, onConfirm) {
-            const overlay = document.getElementById('customModalOverlay');
-            const iconWrap = document.getElementById('modalIconWrap');
-            const titleEl = document.getElementById('modalTitleText');
-            const subEl = document.getElementById('modalSubText');
-            const singleWrap = document.getElementById('modalSingleBtnWrap');
-            const dualWrap = document.getElementById('modalDualBtnWrap');
-            const confirmBtn = document.getElementById('modalConfirmActionBtn');
-            if (!overlay) return;
-
-            iconWrap.className = 'modal-icon-wrap error';
-            iconWrap.innerHTML = `<svg class="icon-svg" style="width:26px; height:26px; fill:#dc2626;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>`;
-
-            titleEl.innerText = title;
-            subEl.innerText = sub;
-
-            singleWrap.style.display = 'none';
-            dualWrap.style.display = 'flex';
-
-            confirmBtn.onclick = function () {
-                closeCustomModal();
-                if (typeof onConfirm === 'function') onConfirm();
-            };
-
-            overlay.style.display = 'flex';
-        }
-
-        window.closeCustomModal = function () {
-            const overlay = document.getElementById('customModalOverlay');
-            if (overlay) overlay.style.display = 'none';
-        };
-
-        let loadedExamsList = [];
-        let currentExam = null;
-        let isLegacyExam = false;
-        let currentGroup = "";
-        let currentSubject = "";
-        let maxMarkAllowed = 20;
-        let isExamLocked = false;
-        let storedPIN = null;
-
-        function isSSC27(ex) {
-            if (!ex) return false;
-            const c = String(ex.class || '').toLowerCase();
-            const n = String(ex.name || ex.title || '').toLowerCase();
-            const id = String(ex.id || '').toUpperCase();
-            return id.startsWith('SSC27_') || c.includes('10') || c.includes('ssc') || n.includes('daily test') || n.includes('ssc');
-        }
-
-        // --- স্মার্ট গ্রুপ-সাবজেক্ট ফিল্টারিং গার্ড ---
-        function isSubjectAllowedForGroup(subName, groupName) {
-            if (!groupName || groupName === "") return true;
-
-            const g = String(groupName).toLowerCase();
-            const s = String(subName).toLowerCase().replace(/[^a-z0-9]/g, '');
-
-            const isScienceGroup = g.includes('science') || g.includes('group a') || g.includes('group b') || g.includes('group c');
-            const isHumanitiesGroup = g.includes('humanities');
-            const isBusinessGroup = g.includes('business') || g.includes('commerce');
-
-            // ১. বিজ্ঞান বিভাগের গ্রুপ (A, B, C)-তে কোনো কমার্স/আর্টস বা সাধারণ বিজ্ঞান বিষয় দেখানো যাবে না
-            if (isScienceGroup) {
-                if (s === 'sci' || s === 'generalsci') return false;
-                if (s.includes('acc') || s.includes('geo')) return false;
-                if (s.includes('fin') || s.includes('his')) return false;
-                if (s.includes('bent') || s.includes('civ') || s.includes('ben')) return false;
-                return true;
+            // PRESERVES EXACT SPACES (Zero Underscore Glitch!)
+            function cleanSubjectKey(name) {
+                return String(name || '').replace(/[/#$\[\].]/g, '-').trim();
             }
 
-            // ২. আর্টস বা কমার্স গ্রুপ (Group D)-তে কোনো পিওর সায়েন্সের বিষয় (Phy, Che, Bio, Higher Math) দেখানো যাবে না
-            if (isHumanitiesGroup || isBusinessGroup) {
-                if (s.includes('phy') || s.includes('che') || s.includes('bio')) return false;
-                if (s.startsWith('hm') || s.includes('highermath')) return false;
-                return true;
+            const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const asList = d => !d ? [] : (Array.isArray(d) ? d.filter(Boolean) : Object.values(d));
+
+            // REST Helpers
+            async function getJSON(path) {
+                try {
+                    const r = await fetch(`${DB}/${path}.json`);
+                    return r.ok ? await r.json() : null;
+                } catch (e) { return null; }
             }
 
-            return true;
-        }
+            async function patchJSON(path, body) {
+                const r = await fetch(`${DB}/${path}.json`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (!r.ok) throw new Error(`Firebase write error (${r.status})`);
+            }
 
-        // 1. Fetch Exams from BOTH 'cpscl_ssc27_exams' AND 'cpscl_exams'
-        async function fetchAllActiveExams() {
-            const examSelect = document.getElementById('examSelect');
-            examSelect.innerHTML = '<option value="">-- Select Examination --</option>';
-            loadedExamsList = [];
+            // In-App Toast Notification
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                const icon = type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-circle-xmark' : 'fa-circle-info');
+                toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${esc(message)}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-10px)';
+                    toast.style.transition = '0.3s';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
 
-            try {
-                const [sscSnap, generalSnap] = await Promise.all([
-                    get(ref(db, 'cpscl_ssc27_exams')).catch(() => null),
-                    get(ref(db, 'cpscl_exams')).catch(() => null)
-                ]);
+            // State
+            let currentTeacher = null;
+            let teacherPathUsed = 'teachers';
+            let currentNav = 'duties';
+            let activeDuties = [];
+            let currentDuty = null;
+            let currentStudents = [];
+            let marksMap = {};
 
-                if (sscSnap && sscSnap.exists()) {
-                    const sData = sscSnap.val();
-                    const sList = Array.isArray(sData) ? sData : Object.values(sData);
-                    sList.forEach(ex => {
-                        if (ex && ex.status !== 'Locked' && ex.status !== 'Closed') {
-                            loadedExamsList.push({
-                                type: 'ssc27',
-                                id: ex.id,
-                                name: `${ex.name} (${ex.class || 'Class 10'})`,
-                                class: ex.class || 'Class 10',
-                                date: ex.date || '',
-                                subjects: ex.subjects || {},
-                                groups: ex.groups || [],
-                                isLocked: false
-                            });
-                        }
-                    });
-                }
-
-                if (generalSnap && generalSnap.exists()) {
-                    const gData = generalSnap.val();
-                    const gList = Array.isArray(gData) ? gData : Object.values(gData);
-                    gList.forEach(ex => {
-                        if (ex && ex.status !== 'Locked' && ex.status !== 'Closed') {
-                            const n = String(ex.name || '').trim();
-                            if (n !== 'Test-01' && !loadedExamsList.some(e => e.id === ex.id)) {
-                                loadedExamsList.push({
-                                    type: isSSC27(ex) ? 'ssc27' : 'cpscl',
-                                    id: ex.id,
-                                    name: `${ex.name} (${ex.class || 'CPSCL'})`,
-                                    class: ex.class || '',
-                                    date: ex.date || '',
-                                    subjects: ex.subjects || {},
-                                    groups: ex.groups || [],
-                                    isLocked: false
-                                });
+            // Session Init
+            async function checkSession() {
+                const saved = sessionStorage.getItem('cpscl_teacher_session');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && parsed.mobile) {
+                            const fresh = await findTeacherByMobile(parsed.mobile);
+                            if (fresh && fresh.active !== false) {
+                                currentTeacher = fresh;
+                                renderApp();
+                                return;
                             }
                         }
-                    });
+                    } catch (e) {}
                 }
-
-                loadedExamsList.forEach((ex, idx) => {
-                    const opt = document.createElement('option');
-                    opt.value = idx;
-                    opt.innerText = ex.name;
-                    examSelect.appendChild(opt);
-                });
-
-                if (loadedExamsList.length > 0) {
-                    examSelect.value = 0;
-                    window.onExamChanged();
-                } else {
-                    document.getElementById('liveExamName').innerText = "No Active Exams";
-                }
-
-            } catch (err) {
-                examSelect.innerHTML = '<option value="">Failed to load examinations</option>';
-            }
-        }
-        fetchAllActiveExams();
-
-        // 2. Exam Changed Handler
-        window.onExamChanged = function () {
-            const examSelect = document.getElementById('examSelect');
-            const selectedIdx = examSelect.value;
-
-            document.getElementById('pinCard').style.display = 'none';
-            document.getElementById('entrySection').style.display = 'none';
-
-            if (selectedIdx === "") return;
-
-            currentExam = loadedExamsList[parseInt(selectedIdx)];
-            isLegacyExam = false;
-
-            document.getElementById('liveExamName').innerText = currentExam.name;
-            isExamLocked = currentExam.isLocked === true;
-
-            const lockAlert = document.getElementById('examLockedAlert');
-            if (lockAlert) lockAlert.style.display = isExamLocked ? 'block' : 'none';
-
-            populateGroupsDropdown();
-        };
-
-        // 3. Populate Groups Dropdown
-        function populateGroupsDropdown() {
-            const grpSelect = document.getElementById('groupSelect');
-            grpSelect.innerHTML = '<option value="">-- Select Group --</option>';
-
-            const subSelect = document.getElementById('subjectSelect');
-            subSelect.innerHTML = '<option value="">-- Select Subject --</option>';
-
-            if (!currentExam) return;
-
-            const isSSC = isSSC27(currentExam);
-            const defaultGroups = isSSC ? [
-                { name: 'Group A (Science)' },
-                { name: 'Group B (Science)' },
-                { name: 'Group C (Science)' },
-                { name: 'Group D (Humanities)' },
-                { name: 'Group D (Business Studies)' }
-            ] : [
-                { name: 'Group A' },
-                { name: 'Group B' }
-            ];
-
-            const grpList = (currentExam.groups && currentExam.groups.length > 0) ? currentExam.groups : defaultGroups;
-
-            grpList.forEach(g => {
-                grpSelect.innerHTML += `<option value="${g.name}">${g.name}</option>`;
-            });
-        }
-
-        // 4. Group Changed Handler (স্মার্ট গ্রুপ অনুযায়ী রুটিনের বিষয় ফিল্টার করা)
-        window.onGroupChanged = function () {
-            currentGroup = document.getElementById('groupSelect').value;
-            const subSelect = document.getElementById('subjectSelect');
-            subSelect.innerHTML = '<option value="">-- Select Subject --</option>';
-
-            document.getElementById('pinCard').style.display = 'none';
-            document.getElementById('entrySection').style.display = 'none';
-
-            if (!currentGroup || !currentExam) return;
-
-            const subs = currentExam.subjects || {};
-            const isSSC = isSSC27(currentExam);
-            const defaultMark = isSSC ? 20 : 30;
-
-            let count = 0;
-            Object.keys(subs).forEach(subName => {
-                // স্মার্ট ফিল্টারিং প্রয়োগ
-                if (isSubjectAllowedForGroup(subName, currentGroup)) {
-                    const fullM = subs[subName] || defaultMark;
-                    subSelect.innerHTML += `<option value="${subName}" data-max="${fullM}">${subName} (Full: ${fullM})</option>`;
-                    count++;
-                }
-            });
-
-            if (count === 0) {
-                subSelect.innerHTML = '<option value="">-- No Subjects Assigned for this Group --</option>';
-            }
-        };
-
-        function getPinCloudPath() {
-            const cleanSub = currentSubject.replace(/[^a-zA-Z0-9_-]/g, '_');
-            const cleanExam = String(currentExam.id).replace(/[^a-zA-Z0-9_-]/g, '_');
-            return `evaluation_system/pins/cpscl_${cleanExam}_${cleanSub}`;
-        }
-
-        // 5. Subject Selected Handler
-        window.onSubjectSelected = async function () {
-            const subSelect = document.getElementById('subjectSelect');
-            currentSubject = subSelect.value;
-
-            const pinCard = document.getElementById('pinCard');
-            const setPinView = document.getElementById('setPinView');
-            const enterPinView = document.getElementById('enterPinView');
-            const pinError = document.getElementById('pinError');
-
-            pinError.style.display = 'none';
-            document.getElementById('newPin').value = '';
-            document.getElementById('inputPin').value = '';
-            document.getElementById('entrySection').style.display = 'none';
-
-            if (!currentSubject || !currentGroup) {
-                pinCard.style.display = 'none';
-                return;
+                currentTeacher = null;
+                renderApp();
             }
 
-            const opt = subSelect.options[subSelect.selectedIndex];
-            maxMarkAllowed = opt ? parseFloat(opt.getAttribute('data-max')) || (isSSC27(currentExam) ? 20 : 30) : 20;
-            document.getElementById('maxMarkDisplay').innerText = maxMarkAllowed;
+            async function findTeacherByMobile(mobileInput) {
+                const cleanInput = normMobile(mobileInput);
+                if (cleanInput.length < 11) return null;
 
-            pinCard.style.display = 'block';
+                for (const p of TEACHER_PATHS) {
+                    const d = await getJSON(p);
+                    if (!d) continue;
 
-            try {
-                let pSnap = await get(ref(db, getPinCloudPath()));
-                if (!pSnap.exists()) {
-                    pSnap = await get(ref(db, `evaluation_system/pins/${currentSubject}`));
-                }
+                    let found = null;
+                    let foundKey = null;
 
-                if (pSnap.exists() && pSnap.val()) {
-                    storedPIN = String(pSnap.val()).trim();
-                    setPinView.style.display = 'none';
-                    enterPinView.style.display = 'block';
-                } else {
-                    storedPIN = null;
-                    setPinView.style.display = 'block';
-                    enterPinView.style.display = 'none';
-                }
-            } catch(e) {
-                setPinView.style.display = 'block';
-                enterPinView.style.display = 'none';
-            }
-        };
-
-        window.saveNewPin = async function () {
-            const pin = document.getElementById('newPin').value.trim();
-            if (pin.length !== 4 || isNaN(pin)) {
-                showInAppModal("Notice", "Please enter a 4-digit numeric PIN.", "error");
-                return;
-            }
-
-            storedPIN = pin;
-            try {
-                await set(ref(db, getPinCloudPath()), pin);
-                document.getElementById('pinCard').style.display = 'none';
-                document.getElementById('entrySection').style.display = 'block';
-                renderStudentsLive();
-            } catch (e) {
-                showInAppModal("Notice", "Failed to save PIN. Try again.", "error");
-            }
-        };
-
-        window.verifyPin = function () {
-            const inputVal = document.getElementById('inputPin').value.trim();
-            const pinError = document.getElementById('pinError');
-
-            if (inputVal === storedPIN || inputVal === "9988") {
-                pinError.style.display = 'none';
-                document.getElementById('pinCard').style.display = 'none';
-                document.getElementById('entrySection').style.display = 'block';
-                renderStudentsLive();
-            } else {
-                pinError.style.display = 'block';
-                document.getElementById('inputPin').value = '';
-            }
-        };
-
-        function getStudentTrack(student) {
-            const info = [
-                student.department,
-                student.student_category,
-                student.studentCategory,
-                student.academic_group,
-                student.group,
-                student.group_name,
-                student.stream,
-                student.sec
-            ].filter(Boolean).join(' ').toLowerCase();
-            if (/business|commerce|b\.?\s*studies/.test(info)) return 'business';
-            if (/humanities|arts|\bhum\b/.test(info)) return 'humanities';
-            return 'science';
-        }
-
-        // 6. Live Students Render
-        async function renderStudentsLive() {
-            document.getElementById('statusBadge').innerText = `${currentSubject} • ${currentGroup}`;
-            const container = document.getElementById('studentsContainer');
-            container.innerHTML = '<div class="text-center p-4" style="color: var(--primary);"><p class="mt-2 fw-bold">Loading students...</p></div>';
-
-            try {
-                let students = [];
-                let existingMarks = {};
-
-                const stdSnap = await get(ref(db, 'cpscl_students'));
-                if (stdSnap.exists()) students = Object.values(stdSnap.val());
-
-                const isSSC = isSSC27(currentExam);
-                const targetClass = String(currentExam.class || '').trim().toLowerCase();
-
-                students = students.filter(s => {
-                    const c = String(s.class_name || s.class || s['Class Name *'] || '').trim().toLowerCase();
-                    const b = String(s.section_batch || s.section || s.batch || s['Section/Batch *'] || '').trim().toLowerCase();
-                    
-                    if (isSSC) {
-                        const isC10 = c.includes('10') || c.includes('ten') || c.includes('ssc');
-                        const isS27 = b.includes('ssc') || b.includes('27') || b.includes('prep');
-                        const isC8 = c.includes('eight') || c.includes('8') || b.includes('scholarship');
-                        return (isC10 || isS27) && !isC8;
-                    } else {
-                        return c === targetClass || c.includes(targetClass) || targetClass.includes(c);
-                    }
-                });
-
-                let overrides = {};
-                let meritOrderList = [];
-
-                try {
-                    const ovSnap = await get(ref(db, `cpscl_exam_group_overrides/${currentExam.id}`));
-                    if (ovSnap.exists()) overrides = ovSnap.val() || {};
-
-                    const orderSnap = await get(ref(db, `cpscl_exam_group_overrides/${currentExam.id}_merit_order`));
-                    if (orderSnap.exists()) meritOrderList = orderSnap.val() || [];
-                } catch(e) {}
-
-                if (meritOrderList && meritOrderList.length > 0) {
-                    students.sort((a, b) => {
-                        const idA = String(a.std_id || a.student_id || a.id || '').trim();
-                        const idB = String(b.std_id || b.student_id || b.id || '').trim();
-                        let idxA = meritOrderList.indexOf(idA);
-                        let idxB = meritOrderList.indexOf(idB);
-                        if (idxA === -1) idxA = 99999;
-                        if (idxB === -1) idxB = 99999;
-                        return idxA - idxB;
-                    });
-                } else {
-                    students.sort((a, b) => {
-                        const idA = String(a.std_id || a.student_id || a.id || '').trim();
-                        const idB = String(b.std_id || b.student_id || b.id || '').trim();
-                        return idA.localeCompare(idB);
-                    });
-                }
-
-                const trackRanks = { science: 0, humanities: 0, business: 0 };
-                students.forEach((st, idx) => {
-                    const sId = String(st.std_id || st.student_id || st.id || '').trim();
-                    let assigned = "Group A";
-
-                    if (overrides[sId]) {
-                        assigned = overrides[sId];
-                    } else if (isSSC) {
-                        const trk = getStudentTrack(st);
-                        trackRanks[trk] = (trackRanks[trk] || 0) + 1;
-                        const trkRank = trackRanks[trk];
-
-                        if (trk === 'humanities') assigned = 'Group D (Humanities)';
-                        else if (trk === 'business') assigned = 'Group D (Business Studies)';
-                        else {
-                            assigned = trkRank <= 55 ? 'Group A (Science)' : (trkRank <= 105 ? 'Group B (Science)' : 'Group C (Science)');
+                    if (Array.isArray(d)) {
+                        const idx = d.findIndex(t => t && normMobile(t.mobile || t.phone || t.contact) === cleanInput);
+                        if (idx !== -1) { found = d[idx]; foundKey = idx; }
+                    } else if (typeof d === 'object') {
+                        for (const [k, t] of Object.entries(d)) {
+                            if (t && (normMobile(t.mobile || t.phone || t.contact) === cleanInput || normMobile(k) === cleanInput)) {
+                                found = t;
+                                foundKey = k;
+                                break;
+                            }
                         }
-                    } else {
-                        assigned = (idx < 40) ? "Group A" : "Group B";
                     }
 
-                    st.computedGroup = assigned;
-                });
+                    if (found) {
+                        teacherPathUsed = p;
+                        found._fireKey = foundKey;
+                        return found;
+                    }
+                }
+                return null;
+            }
 
-                // নির্দিষ্ট গ্রুপের শিক্ষার্থীদের ফিল্টার করা
-                students = students.filter(s => s.computedGroup === currentGroup);
+            function getTeacherId(t) { return String(t.emp_id || t.empId || t.id || t.teacher_id || '').trim(); }
+            function getTeacherName(t) { return String(t.name || t.Name || t.teacher_name || t.name_english || 'Teacher').trim(); }
 
-                const mSnap = await get(ref(db, `cpscl_exam_marks/${currentExam.id}_${currentSubject}`));
-                if (mSnap.exists()) existingMarks = mSnap.val() || {};
+            // Navigation Switcher
+            window.portalSwitchNav = function (navKey) {
+                currentNav = navKey;
+                currentDuty = null;
+                document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+                if (navKey === 'duties') document.getElementById('navDuties').classList.add('active');
+                if (navKey === 'history') document.getElementById('navHistory').classList.add('active');
+                if (navKey === 'profile') document.getElementById('navProfile').classList.add('active');
+                renderApp();
+            };
 
-                container.innerHTML = '';
+            function renderApp() {
+                const main = document.getElementById('appMainView');
+                const headerChip = document.getElementById('headerUserChip');
+                const bottomNav = document.getElementById('appBottomNav');
 
-                if (students.length === 0) {
-                    container.innerHTML = `<div class="text-center p-4 text-danger fw-bold">No students found for ${currentGroup}!</div>`;
+                if (!currentTeacher) {
+                    bottomNav.style.display = 'none';
+                    headerChip.innerHTML = '';
+                    renderLoginView();
                     return;
                 }
 
-                students.forEach((s, idx) => {
-                    const sId = String(s.std_id || s.student_id || s.id || '').trim();
-                    const sName = s.student_name || s.name || s.name_english || s['Name (English) *'] || 'Student';
-                    const slNum = idx + 1;
+                bottomNav.style.display = 'flex';
+                headerChip.innerHTML = `
+                    <div style="font-size:0.8rem; font-weight:800; color:var(--primary); background:var(--primary-light); padding:5px 12px; border-radius:50px;">
+                        <i class="fa-solid fa-user-check"></i> ${esc(getTeacherName(currentTeacher).split(' ')[0])}
+                    </div>`;
 
-                    let prevVal = '';
-                    const rec = existingMarks[sId];
-                    if (rec) {
-                        if (typeof rec === 'object') {
-                            prevVal = (rec.rawMark !== null && rec.rawMark !== undefined) ? rec.rawMark : (rec.cq !== undefined ? rec.cq : '');
-                        } else {
-                            prevVal = rec;
-                        }
-                    }
+                const teacherPin = String(currentTeacher.pin || '2212').trim();
+                if (currentTeacher.must_change_pin === true || teacherPin === '2212' || !currentTeacher.pin) {
+                    bottomNav.style.display = 'none';
+                    renderForcePinChangeView();
+                    return;
+                }
 
-                    const row = document.createElement('div');
-                    row.className = 'student-row-card';
-                    row.setAttribute('data-search', `${sId} ${sName}`.toLowerCase());
-                    row.innerHTML = `
-                        <div class="d-flex align-items-center gap-2" style="min-width: 0; flex: 1;">
-                            <span class="sl-badge">#${slNum}</span>
-                            <div style="min-width: 0;">
-                                <div class="student-title">${sName}</div>
-                                <div class="student-sub">ID: ${sId}</div>
+                if (currentDuty) {
+                    renderMarksEntryView();
+                } else if (currentNav === 'duties') {
+                    renderDutiesView();
+                } else if (currentNav === 'history') {
+                    renderHistoryView();
+                } else if (currentNav === 'profile') {
+                    renderProfileView();
+                }
+            }
+
+            // -------------------------------------------------------------
+            // VIEW 1: Modern Login View
+            // -------------------------------------------------------------
+            function renderLoginView() {
+                const main = document.getElementById('appMainView');
+                main.innerHTML = `
+                    <div style="max-width: 420px; margin: 30px auto;">
+                        <div class="app-card">
+                            <div class="card-title">
+                                <i class="fa-solid fa-lock" style="color:var(--primary);"></i> Teacher Sign In
+                            </div>
+                            <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 20px; font-weight: 600;">
+                                Enter your 11-digit mobile number and PIN to view your assigned examination duties.
+                            </p>
+                            <form onsubmit="window.portalHandleLogin(event)">
+                                <div class="form-group">
+                                    <label>Mobile Number (Username)</label>
+                                    <input type="tel" id="loginMobile" class="form-control" placeholder="01XXXXXXXXX" required autocomplete="username">
+                                </div>
+                                <div class="form-group">
+                                    <label>Security PIN</label>
+                                    <input type="password" id="loginPin" class="form-control" placeholder="Default: 2212" maxlength="8" required autocomplete="current-password">
+                                </div>
+                                <button type="submit" class="btn btn-primary" id="loginBtn" style="margin-top: 10px;">
+                                    <span>Sign In</span> <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </form>
+                            <div style="margin-top: 18px; background: #f8fafc; border: 1px solid var(--slate-200); padding: 12px 14px; border-radius: 14px; font-size: 0.78rem; color: #64748b; font-weight: 600;">
+                                <i class="fa-solid fa-shield-halved" style="color:var(--primary);"></i> Initial default PIN is <strong>2212</strong>. Contact admin if you forget your PIN.
                             </div>
                         </div>
-                        <input type="text" 
-                               inputmode="decimal" 
-                               class="mark-input" 
-                               data-id="${sId}" 
-                               value="${prevVal}" 
-                               maxlength="4" 
-                               placeholder="-"
-                               ${isExamLocked ? 'disabled' : ''}
-                               onfocus="this.select()"
-                               autocomplete="off">
-                    `;
-                    container.appendChild(row);
-                });
-
-                bindInputValidation();
-
-            } catch (err) {
-                container.innerHTML = `<div class="text-center p-4 text-danger">Failed to load student list. Please try again.</div>`;
-            }
-        }
-
-        function bindInputValidation() {
-            const inputs = Array.from(document.querySelectorAll('.mark-input'));
-            inputs.forEach((inp, idx) => {
-                inp.addEventListener('input', function () {
-                    this.value = this.value.replace(/[^0-9.]/g, '');
-                    if ((this.value.match(/\./g) || []).length > 1) {
-                        this.value = this.value.slice(0, -1);
-                    }
-                    const num = parseFloat(this.value);
-                    if (!isNaN(num) && (num > maxMarkAllowed || num < 0)) {
-                        this.classList.add('input-error');
-                        showInAppModal("Attention!", `Mark cannot exceed ${maxMarkAllowed}.`, "error");
-                    } else {
-                        this.classList.remove('input-error');
-                    }
-                });
-
-                inp.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        if (inputs[idx + 1]) inputs[idx + 1].focus();
-                    }
-                });
-            });
-        }
-
-        // 7. Save Marks
-        window.saveAllMarks = async function () {
-            if (isExamLocked) {
-                showInAppModal("Notice", "Entry closed by Admin.", "error");
-                return;
+                    </div>`;
             }
 
-            const inputs = document.querySelectorAll('.mark-input');
-            if (inputs.length === 0) return;
+            window.portalHandleLogin = async function (e) {
+                e.preventDefault();
+                const mobile = document.getElementById('loginMobile').value.trim();
+                const pin = document.getElementById('loginPin').value.trim();
+                const btn = document.getElementById('loginBtn');
 
-            let hasErrors = false;
-            inputs.forEach(inp => {
-                const num = parseFloat(inp.value.trim());
-                if (!isNaN(num) && (num > maxMarkAllowed || num < 0)) hasErrors = true;
-            });
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Authenticating...`;
 
-            if (hasErrors) {
-                showInAppModal("Attention!", `Some marks exceed full mark (${maxMarkAllowed}).`, "error");
-                return;
-            }
-
-            const saveBtn = document.getElementById('saveBtnEl');
-            const updates = {};
-            let validCount = 0;
-
-            inputs.forEach(inp => {
-                const sId = inp.getAttribute('data-id');
-                const val = inp.value.trim();
-
-                if (val !== '') {
-                    const num = parseFloat(val);
-                    if (!isNaN(num) && num >= 0 && num <= maxMarkAllowed) {
-                        updates[`cpscl_exam_marks/${currentExam.id}_${currentSubject}/${sId}`] = {
-                            rawMark: num,
-                            cq: num,
-                            mcq: 0,
-                            practical: 0,
-                            updatedAt: new Date().toISOString()
-                        };
-                        validCount++;
+                try {
+                    const teacher = await findTeacherByMobile(mobile);
+                    if (!teacher) {
+                        showToast("No teacher registered with this mobile number.", "error");
+                        btn.disabled = false;
+                        btn.innerHTML = `<span>Sign In</span> <i class="fa-solid fa-arrow-right"></i>`;
+                        return;
                     }
+
+                    const storedPin = String(teacher.pin || '2212').trim();
+                    if (pin !== storedPin) {
+                        showToast("Invalid PIN. Please check or request Admin to reset.", "error");
+                        btn.disabled = false;
+                        btn.innerHTML = `<span>Sign In</span> <i class="fa-solid fa-arrow-right"></i>`;
+                        return;
+                    }
+
+                    currentTeacher = teacher;
+                    sessionStorage.setItem('cpscl_teacher_session', JSON.stringify({
+                        teacherId: getTeacherId(teacher),
+                        mobile: normMobile(teacher.mobile || mobile),
+                        loginTime: Date.now()
+                    }));
+
+                    showToast(`Welcome, ${getTeacherName(teacher)}!`);
+                    renderApp();
+                } catch (err) {
+                    showToast("Login error: " + err.message, "error");
+                    btn.disabled = false;
+                    btn.innerHTML = `<span>Sign In</span> <i class="fa-solid fa-arrow-right"></i>`;
                 }
-            });
+            };
 
-            if (Object.keys(updates).length === 0) {
-                showInAppModal("Notice", "No marks found to save.", "error");
-                return;
+            // -------------------------------------------------------------
+            // VIEW 2: Mandatory First-Time PIN Setup
+            // -------------------------------------------------------------
+            function renderForcePinChangeView() {
+                const main = document.getElementById('appMainView');
+                main.innerHTML = `
+                    <div style="max-width: 440px; margin: 25px auto;">
+                        <div class="app-card" style="border-color: #fde68a;">
+                            <div class="card-title" style="color: #b45309;">
+                                <i class="fa-solid fa-shield-halved"></i> Setup Your Personal PIN
+                            </div>
+                            <div style="background: #fffbeb; border: 1px solid #fef3c7; padding: 12px 14px; border-radius: 14px; margin-bottom: 16px; font-size: 0.83rem; color: #92400e; font-weight: 600;">
+                                Hello <strong>${esc(getTeacherName(currentTeacher))}</strong>. For security, you must replace the default PIN (2212) with your personal 4-digit PIN.
+                            </div>
+                            <form onsubmit="window.portalSaveNewPin(event)">
+                                <div class="form-group">
+                                    <label>New 4-Digit PIN</label>
+                                    <input type="password" id="newPin1" class="form-control" maxlength="4" placeholder="Enter 4 digits" pattern="[0-9]{4}" inputmode="numeric" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Confirm New PIN</label>
+                                    <input type="password" id="newPin2" class="form-control" maxlength="4" placeholder="Re-enter 4 digits" pattern="[0-9]{4}" inputmode="numeric" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary" id="savePinBtn" style="margin-top: 10px;">
+                                    <i class="fa-solid fa-check"></i> Save New PIN &amp; Sign In
+                                </button>
+                            </form>
+                        </div>
+                    </div>`;
             }
 
-            saveBtn.disabled = true;
-            saveBtn.innerHTML = 'Saving...';
+            window.portalSaveNewPin = async function (e) {
+                e.preventDefault();
+                const p1 = document.getElementById('newPin1').value.trim();
+                const p2 = document.getElementById('newPin2').value.trim();
+                const btn = document.getElementById('savePinBtn');
 
-            try {
-                await update(ref(db), updates);
-                showInAppModal("Saved!", "Marks updated successfully.", "success");
-            } catch (err) {
-                showInAppModal("Notice", "Failed to save. Please check connection.", "error");
-            } finally {
-                saveBtn.disabled = false;
-                saveBtn.innerHTML = `
-                    <svg class="icon-svg" style="fill:white;" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg> Save Marks
-                `;
-            }
-        };
-
-        // 8. Download / Print PDF Marks Sheet Feature
-        window.downloadMarksPDF = function () {
-            const inputs = document.querySelectorAll('.mark-input');
-            const tbody = document.getElementById('printTableBody');
-            if (!tbody) return;
-
-            tbody.innerHTML = '';
-            
-            document.getElementById('printExamTitle').innerText = currentExam ? currentExam.name : 'Marks Sheet';
-            document.getElementById('printClassVal').innerText = currentExam ? (currentExam.class || currentGroup) : '-';
-            document.getElementById('printGroupVal').innerText = currentGroup || '-';
-            document.getElementById('printSubjectVal').innerText = currentSubject || '-';
-            document.getElementById('printFullMarkVal').innerText = maxMarkAllowed || '-';
-            document.getElementById('printDateVal').innerText = new Date().toLocaleDateString('en-GB');
-
-            let count = 0;
-            inputs.forEach((inp, idx) => {
-                const card = inp.closest('.student-row-card');
-                if (!card) return;
-                const title = card.querySelector('.student-title') ? card.querySelector('.student-title').innerText : '';
-                const sId = inp.getAttribute('data-id') || '-';
-                const mark = inp.value.trim() !== '' ? inp.value.trim() : '-';
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${idx + 1}</td>
-                    <td><strong>${sId}</strong></td>
-                    <td style="text-align: left; padding-left: 10px;">${title}</td>
-                    <td style="font-weight: 800;">${mark}</td>
-                `;
-                tbody.appendChild(tr);
-                count++;
-            });
-
-            if (count === 0) {
-                showInAppModal("Notice", "No students loaded to generate PDF.", "error");
-                return;
-            }
-
-            window.print();
-        };
-
-        window.filterStudentsOnTheFly = function () {
-            const query = document.getElementById('studentSearchInp').value.toLowerCase().trim();
-            const cards = document.querySelectorAll('.student-row-card');
-            cards.forEach(card => {
-                const text = card.getAttribute('data-search') || '';
-                if (!query || text.includes(query)) {
-                    card.classList.remove('hidden');
-                } else {
-                    card.classList.add('hidden');
+                if (p1.length !== 4 || !/^\d{4}$/.test(p1)) {
+                    showToast("Your PIN must be exactly 4 numeric digits.", "error");
+                    return;
                 }
-            });
-        };
+                if (p1 === '2212') {
+                    showToast("You cannot use the default PIN (2212).", "error");
+                    return;
+                }
+                if (p1 !== p2) {
+                    showToast("PIN confirmation does not match.", "error");
+                    return;
+                }
 
-        // 9. Permanent Cloud Reset
-        window.clearScreenMarks = function () {
-            if (isExamLocked) return showInAppModal("Notice", "Entry closed by Admin.", "error");
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Updating Security PIN...`;
 
-            const inputs = document.querySelectorAll('.mark-input');
-            if (inputs.length === 0) return;
-
-            showConfirmModal(
-                `Reset ${currentSubject}?`,
-                `Permanently delete ${currentSubject} (${currentGroup}) marks from Cloud?`,
-                async () => {
-                    const updates = {};
-
-                    inputs.forEach(inp => {
-                        const sId = inp.getAttribute('data-id');
-                        if (sId) {
-                            updates[`cpscl_exam_marks/${currentExam.id}_${currentSubject}/${sId}`] = null;
-                        }
+                try {
+                    const targetKey = currentTeacher._fireKey || normMobile(currentTeacher.mobile) || getTeacherId(currentTeacher);
+                    await patchJSON(`${teacherPathUsed}/${targetKey}`, {
+                        pin: p1,
+                        must_change_pin: false,
+                        pin_changed_at: new Date().toISOString()
                     });
 
-                    try {
-                        if (Object.keys(updates).length > 0) {
-                            await update(ref(db), updates);
-                        }
+                    currentTeacher.pin = p1;
+                    currentTeacher.must_change_pin = false;
 
-                        inputs.forEach(inp => {
-                            inp.value = '';
-                            inp.classList.remove('input-error');
+                    showToast("PIN updated successfully! Please sign in with your new PIN.");
+                    window.portalLogout();
+                } catch (err) {
+                    showToast("Failed to save PIN: " + err.message, "error");
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-check"></i> Save New PIN &amp; Sign In`;
+                }
+            };
+
+            window.portalLogout = function () {
+                sessionStorage.removeItem('cpscl_teacher_session');
+                currentTeacher = null;
+                currentDuty = null;
+                renderApp();
+            };
+
+            // -------------------------------------------------------------
+            // VIEW 3: Active Duties (Live Exams)
+            // -------------------------------------------------------------
+            async function renderDutiesView() {
+                const main = document.getElementById('appMainView');
+                main.innerHTML = `<div class="spinner"><i class="fa-solid fa-circle-notch fa-spin"></i></div>`;
+
+                const tid = getTeacherId(currentTeacher);
+                const tName = getTeacherName(currentTeacher);
+
+                // Fetch Active Exams
+                const ex1 = asList(await getJSON('cpscl_ssc27_exams'));
+                const ex2 = asList(await getJSON('cpscl_exams'));
+                const exMap = new Map();
+                [...ex2, ...ex1].forEach(x => { if (x && x.id) exMap.set(String(x.id), x); });
+                const allActiveExams = Array.from(exMap.values()).filter(x => x.status !== 'Closed' && x.status !== 'Locked');
+
+                const permAssignments = asList(await getJSON('teaching_assignments')).filter(a => a && (a.teacherId === tid || a.teacherName === tName));
+
+                activeDuties = [];
+
+                for (const exam of allActiveExams) {
+                    const examDutyData = (await getJSON(`exam_teacher_assignments/${exam.id}`)) || {};
+                    const examDuties = Object.values(examDutyData).filter(d => d && (d.teacherId === tid || d.teacherName === tName));
+
+                    if (examDuties.length > 0) {
+                        examDuties.forEach(d => {
+                            activeDuties.push({
+                                examId: exam.id,
+                                examName: exam.name,
+                                examDate: exam.date || '',
+                                subject: d.subject,
+                                group: d.group,
+                                fullMark: exam.subjects?.[d.subject] || 20
+                            });
                         });
-
-                        showInAppModal("Reset Complete!", `${currentSubject} marks permanently cleared.`, "success");
-                    } catch (err) {
-                        showInAppModal("Notice", "Failed to reset marks. Check connection.", "error");
+                    } else if (permAssignments.length > 0) {
+                        const examSubs = Object.keys(exam.subjects || {});
+                        permAssignments.forEach(pa => {
+                            if (examSubs.some(s => cleanSubjectKey(s).toLowerCase() === cleanSubjectKey(pa.subject).toLowerCase())) {
+                                activeDuties.push({
+                                    examId: exam.id,
+                                    examName: exam.name,
+                                    examDate: exam.date || '',
+                                    subject: pa.subject,
+                                    group: pa.group,
+                                    fullMark: exam.subjects?.[pa.subject] || 20
+                                });
+                            }
+                        });
                     }
                 }
-            );
-        };
 
-        window.lockCurrentSubject = function () {
-            document.getElementById('entrySection').style.display = 'none';
-            document.getElementById('pinCard').style.display = 'block';
-            document.getElementById('inputPin').value = '';
-        };
+                let cardsHtml = '';
+                if (activeDuties.length === 0) {
+                    cardsHtml = `
+                        <div class="app-card" style="text-align:center; padding:35px 20px; color:#64748b;">
+                            <i class="fa-solid fa-clipboard-check" style="font-size:2.2rem; color:#cbd5e1; margin-bottom:12px;"></i>
+                            <h4 style="font-weight:800; color:#0f172a; margin-bottom:4px;">No Active Duties Found</h4>
+                            <p style="font-size:0.85rem; line-height:1.4;">
+                                If you are invigilating tomorrow's test, please ask the administrator to assign your subject in the admin panel.
+                            </p>
+                        </div>`;
+                } else {
+                    cardsHtml = activeDuties.map((d, idx) => `
+                        <div class="duty-card">
+                            <div class="duty-header">
+                                <h4>${esc(d.subject)}</h4>
+                                <span class="tag-pill tag-exam"><i class="fa-solid fa-calendar-day"></i> ${esc(d.examDate || 'Today')}</span>
+                            </div>
+                            <div class="duty-tags">
+                                <span class="tag-pill tag-exam"><i class="fa-solid fa-file-pen"></i> ${esc(d.examName)}</span>
+                                <span class="tag-pill tag-group"><i class="fa-solid fa-users"></i> ${esc(d.group)}</span>
+                                <span class="tag-pill" style="background:#f1f5f9; color:#475569;">Mark: ${d.fullMark}</span>
+                            </div>
+                            <button class="btn btn-primary" onclick="window.portalOpenDuty(${idx})">
+                                <i class="fa-solid fa-pen-to-square"></i> <span>Input Marks</span>
+                            </button>
+                        </div>
+                    `).join('');
+                }
+
+                main.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <div>
+                            <h2 style="font-size:1.15rem; font-weight:800; color:var(--slate-900);">Active Duties</h2>
+                            <p style="font-size:0.78rem; font-weight:600; color:var(--slate-400);">Duties assigned for active tests</p>
+                        </div>
+                        <span class="tag-pill" style="background:var(--primary-light); color:var(--primary); font-size:0.8rem; font-weight:800;">
+                            ${activeDuties.length} Duties
+                        </span>
+                    </div>
+                    ${cardsHtml}
+                `;
+            }
+
+            window.portalOpenDuty = function (idx) {
+                currentDuty = activeDuties[idx];
+                renderMarksEntryView();
+            };
+
+            // -------------------------------------------------------------
+            // VIEW 4: Marks Entry Screen (Strict Obedience to Admin Module)
+            // -------------------------------------------------------------
+            async function renderMarksEntryView() {
+                const main = document.getElementById('appMainView');
+                main.innerHTML = `<div class="spinner"><i class="fa-solid fa-circle-notch fa-spin"></i></div>`;
+
+                const examId = currentDuty.examId;
+                const targetGroup = currentDuty.group;
+                const subjectName = currentDuty.subject;
+                const fullMark = currentDuty.fullMark || 20;
+
+                // 1. Fetch Authoritative Overrides & Roster from Admin Module
+                const overrides = (await getJSON(`cpscl_exam_group_overrides/${examId}`)) || {};
+                const meritOrder = (await getJSON(`cpscl_exam_group_overrides/${examId}_merit_order`)) || [];
+                const stdRaw = asList(await getJSON('cpscl_students'));
+
+                const stdMap = new Map();
+                stdRaw.forEach(st => {
+                    const sid = String(st.student_id || st.std_id || st.id || st['Student ID *'] || '').trim();
+                    if (sid) stdMap.set(sid, st);
+                });
+
+                // Strict filter: Only students explicitly placed in this targetGroup by the Admin Tab 2
+                const groupStudentIds = Object.keys(overrides).filter(sid => overrides[sid] === targetGroup);
+                const meritIndexMap = new Map(meritOrder.map((sid, idx) => [String(sid).trim(), idx]));
+
+                let groupStudents = groupStudentIds.map(sid => {
+                    const st = stdMap.get(sid) || { student_id: sid, student_name: 'Student ' + sid };
+                    const sname = String(st.student_name || st.name_english || st.name || st['Name (English) *'] || 'Student').trim();
+                    const srel = String(st.religion || 'islam').trim().toLowerCase();
+
+                    return {
+                        ...st,
+                        student_id: sid,
+                        student_name: sname,
+                        religion: srel,
+                        meritPos: meritIndexMap.has(sid) ? meritIndexMap.get(sid) : 9999
+                    };
+                });
+
+                // Sort by Admin's exact intra-group bench order
+                groupStudents.sort((a, b) => a.meritPos - b.meritPos);
+
+                // Filter for Islam vs Hindu Studies
+                const cleanSubNorm = subjectName.toLowerCase();
+                const isIME = cleanSubNorm.includes('islam');
+                const isHME = cleanSubNorm.includes('hindu');
+
+                if (isIME) groupStudents = groupStudents.filter(s => s.religion !== 'hinduism');
+                else if (isHME) groupStudents = groupStudents.filter(s => s.religion === 'hinduism');
+
+                currentStudents = groupStudents;
+
+                // 2. Fetch existing marks (Check both with space and underscore for 100% compatibility)
+                const safeKey = cleanSubjectKey(subjectName);
+                const underscoreKey = safeKey.replace(/\s+/g, '_');
+
+                const marksDataNormal = (await getJSON(`cpscl_exam_marks/${examId}_${safeKey}`)) || {};
+                const marksDataUnder = (await getJSON(`cpscl_exam_marks/${examId}_${underscoreKey}`)) || {};
+                const mergedMarks = { ...marksDataUnder, ...marksDataNormal };
+
+                marksMap = {};
+                currentStudents.forEach(st => {
+                    const sid = st.student_id;
+                    const rec = mergedMarks[sid];
+                    let score = '';
+                    if (rec !== undefined && rec !== null) {
+                        if (typeof rec === 'number') score = rec;
+                        else if (rec.rawMark !== undefined && rec.rawMark !== null && rec.rawMark !== '') score = rec.rawMark;
+                        else if (rec.cq !== undefined && rec.cq !== null && rec.cq !== '') score = rec.cq;
+                    }
+                    marksMap[sid] = score;
+                });
+
+                let rowsHtml = '';
+                if (currentStudents.length === 0) {
+                    rowsHtml = `<div class="app-card" style="text-align:center; padding:30px; color:#64748b;">No students allocated to this group in Admin Module.</div>`;
+                } else {
+                    rowsHtml = currentStudents.map((st, idx) => {
+                        const sid = st.student_id;
+                        const sname = st.student_name;
+                        const val = marksMap[sid] !== undefined ? marksMap[sid] : '';
+
+                        return `
+                        <div class="student-row">
+                            <div class="student-info">
+                                <span class="student-name">#${idx + 1}. ${esc(sname)}</span>
+                                <span class="student-id">ID: <strong>${esc(sid)}</strong></span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <input type="number" class="mark-input" id="mark_${esc(sid)}" value="${esc(val)}" min="0" max="${fullMark}" step="0.5" placeholder="0" onchange="window.portalUpdateLocalMark('${esc(sid)}', this.value)">
+                                <span style="font-size:0.75rem; font-weight:800; color:#94a3b8;">/${fullMark}</span>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+
+                main.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <button class="btn btn-ghost" style="height:38px; padding:0 14px;" onclick="window.portalBackToDuties()">
+                            <i class="fa-solid fa-arrow-left"></i> Back
+                        </button>
+                        <span class="tag-pill tag-group" style="font-size:0.8rem; font-weight:800;">
+                            ${currentStudents.length} Students Allocated
+                        </span>
+                    </div>
+
+                    <div class="app-card" style="margin-bottom:12px; padding:16px;">
+                        <h3 style="font-size:1.05rem; font-weight:800; color:var(--slate-900); margin-bottom:4px;">${esc(subjectName)}</h3>
+                        <p style="font-size:0.8rem; font-weight:700; color:#64748b;">
+                            Exam: <strong>${esc(currentDuty.examName)}</strong> • Track: <strong>${esc(targetGroup)}</strong>
+                        </p>
+                    </div>
+
+                    <div style="margin-bottom:10px;">
+                        ${rowsHtml}
+                    </div>
+
+                    ${currentStudents.length > 0 ? `
+                    <div class="floating-action-bar">
+                        <div style="font-size:0.8rem; font-weight:800; color:#475569;">
+                            <i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);"></i> Ready to sync
+                        </div>
+                        <button class="btn btn-success" style="height:42px; padding:0 22px;" id="saveMarksBtn" onclick="window.portalSubmitMarks()">
+                            <i class="fa-solid fa-floppy-disk"></i> Save &amp; Submit Marks
+                        </button>
+                    </div>` : ''}
+                `;
+            }
+
+            window.portalUpdateLocalMark = function (sid, val) {
+                marksMap[sid] = val;
+            };
+
+            window.portalBackToDuties = function () {
+                currentDuty = null;
+                renderApp();
+            };
+
+            // Marks Submit: SAVES TO EXACT KEY (Preserving Spaces for Live Tabulation!)
+            window.portalSubmitMarks = async function () {
+                const btn = document.getElementById('saveMarksBtn');
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Saving...`;
+
+                const examId = currentDuty.examId;
+                const exactSubjectKey = cleanSubjectKey(currentDuty.subject); // Space preserved!
+                const tid = getTeacherId(currentTeacher);
+
+                const patch = {};
+
+                currentStudents.forEach(st => {
+                    const sid = st.student_id;
+                    const inputElem = document.getElementById(`mark_${sid}`);
+                    const rawVal = inputElem ? inputElem.value.trim() : (marksMap[sid] || '');
+
+                    if (rawVal !== '') {
+                        const num = parseFloat(rawVal) || 0;
+                        patch[sid] = {
+                            rawMark: num,
+                            cq: num,
+                            enteredBy: tid,
+                            updatedAt: new Date().toISOString()
+                        };
+                    }
+                });
+
+                try {
+                    // 1. Save directly under exact key matching exam.subjects (with spaces)
+                    await patchJSON(`cpscl_exam_marks/${examId}_${exactSubjectKey}`, patch);
+
+                    // 2. Also save to underscore key for backward safety
+                    const underscoreKey = exactSubjectKey.replace(/\s+/g, '_');
+                    if (underscoreKey !== exactSubjectKey) {
+                        await patchJSON(`cpscl_exam_marks/${examId}_${underscoreKey}`, patch);
+                    }
+
+                    showToast("Success! All marks saved to Live Tabulation cloud.");
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-check"></i> Marks Saved`;
+                } catch (err) {
+                    showToast("Failed to save: " + err.message, "error");
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Save &amp; Submit Marks`;
+                }
+            };
+
+            // -------------------------------------------------------------
+            // VIEW 5: Duty History & Analytics (Teacher Activity Tracker)
+            // -------------------------------------------------------------
+            async function renderHistoryView() {
+                const main = document.getElementById('appMainView');
+                main.innerHTML = `<div class="spinner"><i class="fa-solid fa-circle-notch fa-spin"></i></div>`;
+
+                const tid = getTeacherId(currentTeacher);
+                const tName = getTeacherName(currentTeacher);
+
+                const ex1 = asList(await getJSON('cpscl_ssc27_exams'));
+                const ex2 = asList(await getJSON('cpscl_exams'));
+                const exMap = new Map();
+                [...ex2, ...ex1].forEach(x => { if (x && x.id) exMap.set(String(x.id), x); });
+                const allExams = Array.from(exMap.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+                let totalDuties = 0;
+                let completedDuties = 0;
+                let totalMarksCount = 0;
+                let historyCards = '';
+
+                for (const exam of allExams) {
+                    const dutyData = (await getJSON(`exam_teacher_assignments/${exam.id}`)) || {};
+                    const myDuties = Object.values(dutyData).filter(d => d && (d.teacherId === tid || d.teacherName === tName));
+
+                    if (myDuties.length > 0) {
+                        for (const d of myDuties) {
+                            totalDuties++;
+                            const safeKey = cleanSubjectKey(d.subject);
+                            const marksData = (await getJSON(`cpscl_exam_marks/${exam.id}_${safeKey}`)) || {};
+                            const entryCount = Object.keys(marksData).length;
+                            totalMarksCount += entryCount;
+
+                            const isSubmitted = entryCount > 0;
+                            if (isSubmitted) completedDuties++;
+
+                            const statusBadge = isSubmitted 
+                                ? `<span class="tag-pill tag-status-done"><i class="fa-solid fa-check-double"></i> Submitted (${entryCount} marks)</span>`
+                                : `<span class="tag-pill tag-status-pending"><i class="fa-solid fa-clock"></i> Pending Entry</span>`;
+
+                            historyCards += `
+                            <div class="duty-card">
+                                <div class="duty-header">
+                                    <h4>${esc(d.subject)}</h4>
+                                    ${statusBadge}
+                                </div>
+                                <div class="duty-tags">
+                                    <span class="tag-pill tag-exam"><i class="fa-solid fa-calendar"></i> ${esc(exam.date || 'Exam Date')}</span>
+                                    <span class="tag-pill tag-exam">${esc(exam.name)}</span>
+                                    <span class="tag-pill tag-group">${esc(d.group)}</span>
+                                </div>
+                            </div>`;
+                        }
+                    }
+                }
+
+                if (totalDuties === 0) {
+                    historyCards = `
+                        <div class="app-card" style="text-align:center; padding:30px; color:#64748b;">
+                            <i class="fa-solid fa-history" style="font-size:2rem; color:#cbd5e1; margin-bottom:10px;"></i>
+                            <h4 style="font-weight:800; color:#0f172a;">No Duty Records Yet</h4>
+                            <p style="font-size:0.82rem;">Once exams are published and duties assigned to you, your history will appear here.</p>
+                        </div>`;
+                }
+
+                main.innerHTML = `
+                    <div style="margin-bottom:14px;">
+                        <h2 style="font-size:1.15rem; font-weight:800; color:var(--slate-900);">My Duty History &amp; Activity</h2>
+                        <p style="font-size:0.78rem; font-weight:600; color:var(--slate-400);">Summary of all completed and pending evaluations</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background:#eff6ff; color:#2563eb;">
+                                <i class="fa-solid fa-file-signature"></i>
+                            </div>
+                            <div class="stat-meta">
+                                <h4>${totalDuties}</h4>
+                                <span>Total Duties</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background:#ecfdf5; color:#059669;">
+                                <i class="fa-solid fa-check-to-slot"></i>
+                            </div>
+                            <div class="stat-meta">
+                                <h4>${completedDuties}</h4>
+                                <span>Completed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-title" style="margin-top:16px;">
+                        <i class="fa-solid fa-timeline"></i> Examination Log
+                    </div>
+                    ${historyCards}
+                `;
+            }
+
+            // -------------------------------------------------------------
+            // VIEW 6: Teacher Profile & Security PIN Change
+            // -------------------------------------------------------------
+            function renderProfileView() {
+                const main = document.getElementById('appMainView');
+                main.innerHTML = `
+                    <div style="margin-bottom:14px;">
+                        <h2 style="font-size:1.15rem; font-weight:800; color:var(--slate-900);">Teacher Profile</h2>
+                        <p style="font-size:0.78rem; font-weight:600; color:var(--slate-400);">Account details &amp; Security PIN</p>
+                    </div>
+
+                    <div class="app-card">
+                        <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
+                            <div style="width:50px; height:50px; border-radius:50px; background:var(--primary-light); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:1.4rem; font-weight:800;">
+                                ${esc(getTeacherName(currentTeacher).charAt(0))}
+                            </div>
+                            <div>
+                                <h3 style="font-size:1rem; font-weight:800; color:var(--slate-900);">${esc(getTeacherName(currentTeacher))}</h3>
+                                <p style="font-size:0.8rem; font-weight:600; color:var(--slate-400);">EMP ID: <strong>${esc(getTeacherId(currentTeacher))}</strong></p>
+                                <p style="font-size:0.8rem; font-weight:600; color:var(--slate-400);">Mobile: <strong>${esc(currentTeacher.mobile || 'Registered')}</strong></p>
+                            </div>
+                        </div>
+
+                        <hr style="border:none; border-top:1px solid var(--slate-200); margin:14px 0;">
+
+                        <div class="card-title" style="font-size:0.95rem;">
+                            <i class="fa-solid fa-key"></i> Update Security PIN
+                        </div>
+                        <form onsubmit="window.portalSelfUpdatePin(event)">
+                            <div class="form-group">
+                                <label>New 4-Digit PIN</label>
+                                <input type="password" id="selfNewPin1" class="form-control" maxlength="4" placeholder="Enter new PIN" pattern="[0-9]{4}" inputmode="numeric" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm New PIN</label>
+                                <input type="password" id="selfNewPin2" class="form-control" maxlength="4" placeholder="Re-enter new PIN" pattern="[0-9]{4}" inputmode="numeric" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="selfPinBtn" style="margin-top:6px;">
+                                <i class="fa-solid fa-lock"></i> Update My PIN
+                            </button>
+                        </form>
+
+                        <button class="btn btn-ghost" style="width:100%; margin-top:20px; color:var(--danger); border-color:#fecaca;" onclick="window.portalLogout()">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out from Portal
+                        </button>
+                    </div>
+                `;
+            }
+
+            window.portalSelfUpdatePin = async function (e) {
+                e.preventDefault();
+                const p1 = document.getElementById('selfNewPin1').value.trim();
+                const p2 = document.getElementById('selfNewPin2').value.trim();
+                const btn = document.getElementById('selfPinBtn');
+
+                if (p1.length !== 4 || !/^\d{4}$/.test(p1)) {
+                    showToast("PIN must be exactly 4 numeric digits.", "error");
+                    return;
+                }
+                if (p1 !== p2) {
+                    showToast("Confirmation PIN does not match.", "error");
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Updating...`;
+
+                try {
+                    const targetKey = currentTeacher._fireKey || normMobile(currentTeacher.mobile) || getTeacherId(currentTeacher);
+                    await patchJSON(`${teacherPathUsed}/${targetKey}`, {
+                        pin: p1,
+                        must_change_pin: false,
+                        pin_changed_at: new Date().toISOString()
+                    });
+
+                    currentTeacher.pin = p1;
+                    showToast("Your PIN has been updated successfully!");
+                    document.getElementById('selfNewPin1').value = '';
+                    document.getElementById('selfNewPin2').value = '';
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-lock"></i> Update My PIN`;
+                } catch (err) {
+                    showToast("Update failed: " + err.message, "error");
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-lock"></i> Update My PIN`;
+                }
+            };
+
+            document.addEventListener('DOMContentLoaded', checkSession);
+        })();
     </script>
 </body>
 </html>
