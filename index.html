@@ -724,7 +724,7 @@
                 currentStudents.forEach(st => {
                     const sid = st.student_id;
                     const inputElem = document.getElementById(`mark_${sid}`);
-                    const rawVal = inputElem ? inputElem.value.trim() : (marksMap[sid] || '');
+                    const rawVal = inputElem ? inputElem.value.trim() : (marksMap[sid] != null ? String(marksMap[sid]).trim() : '');
 
                     if (rawVal !== '') {
                         const num = parseFloat(rawVal) || 0;
@@ -734,6 +734,11 @@
                             enteredBy: tid,
                             updatedAt: new Date().toISOString()
                         };
+                        marksMap[sid] = num;
+                    } else {
+                        // In Firebase RTDB PATCH, explicit null removes only this student's node
+                        patch[sid] = null;
+                        delete marksMap[sid];
                     }
                 });
 
