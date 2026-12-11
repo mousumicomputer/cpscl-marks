@@ -647,7 +647,54 @@
                 const subjectName = currentDuty.subject;
                 const maxMark = Number(currentDuty.fullMark) || 20;
 
-                // 1. Fetch Authoritative Overrides & Roster from Admin Module
+                // --- Admission Exam: Dynamically auto-resolve applicant roster from cloud (Zero Hardcoding) ---
+                if (examId.startsWith('ADMISSION_') || currentDuty.isAdmission) {
+                    // Admission Exam: Dynamically auto-resolve applicant roster from cloud (Zero Hardcoding)
+                    const year = examId.replace('ADMISSION_', '') || '2027';
+                    const allCandidateSheets = await getJSON(`cpscl_admission_candidates/${year}`) || {};
+
+                    const cleanTarget = String(targetGroup || '').toLowerCase().trim();
+                    const cleanKey = String(currentDuty.sheetKey || currentDuty.sheet_key || '').toLowerCase().trim();
+
+                    // 1. Direct match by key
+                    let matchedSheet = allCandidateSheets[cleanKey] || allCandidateSheets[cleanTarget];
+
+                    // 2. Dynamic match by sheetName, className, or track title
+                    if (!matchedSheet) {
+                        matchedSheet = Object.values(allCandidateSheets).find(sh => {
+                            if (!sh || typeof sh !== 'object') return false;
+                            const sName = String(sh.sheetName || '').toLowerCase().trim();
+                            const cName = String(sh.className || '').toLowerCase().trim();
+                            const fullTitle = `${cName} (${String(sh.version || '').toLowerCase().trim()})`.trim();
+                            return (cleanKey && (sName === cleanKey || cName === cleanKey)) ||
+                                   (cleanTarget && (sName === cleanTarget || cName === cleanTarget || fullTitle === cleanTarget || cleanTarget.includes(cName) || cleanTarget.includes(sName)));
+                        });
+                    }
+
+                    // 3. Fallback: If only one class exists in the candidate database, take it
+                    if (!matchedSheet) {
+                        const sheetList = Object.values(allCandidateSheets);
+                        if (sheetList.length === 1) matchedSheet = sheetList[0];
+                    }
+
+                    const applicants = (matchedSheet && Array.isArray(matchedSheet.students)) ? matchedSheet.students : [];
+                    const groupStudents = applicants.map((s, idx) => ({
+                        student_id: String(s.indexNo || s.id || (idx + 1)).trim(),
+                        student_name: String(s.name || s.student_name || 'Applicant').trim(),
+                        mobile: s.mobile || '',
+                        class: s.class || (matchedSheet && matchedSheet.className) || '',
+                        version: s.version || (matchedSheet && matchedSheet.version) || '',
+                        meritPos: idx + 1
+                    }));
+
+                    // Sort by merit position (already in order from sheet, but ensure)
+                    groupStudents.sort((a, b) => a.meritPos - b.meritPos);
+
+                    currentStudents = groupStudents;
+
+                    // Skip to marks fetching for admission exams
+                } else {
+                    // 1. Fetch Authoritative Overrides & Roster from Admin Module
                 const [overridesRaw, meritRaw, stdRaw] = await Promise.all([
                     getJSON(`cpscl_exam_group_overrides/${examId}`),
                     getJSON(`cpscl_exam_group_overrides/${examId}_merit_order`),
@@ -692,6 +739,7 @@
                 else if (isHME) groupStudents = groupStudents.filter(s => s.religion === 'hinduism');
 
                 currentStudents = groupStudents;
+                }
 
                 // 2. Fetch existing marks (Check both with space and underscore for 100% compatibility)
                 const safeKey = cleanSubjectKey(subjectName);
