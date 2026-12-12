@@ -564,7 +564,7 @@
                                 examDate: exam.date || '',
                                 subject: d.subject,
                                 group: d.group,
-                                fullMark: exam.subjects?.[d.subject] || 20,
+                                fullMark: d.fullMark || exam.subjects?.[d.subject] || (String(d.subject).toLowerCase() === 'viva' ? 20 : 25),
                                 sheetKey: d.sheetKey || '',
                                 markKey: d.markKey || '',
                                 isAdmission: Boolean(d.isAdmission || exam.isAdmission || String(exam.id).startsWith('ADMISSION_'))
