@@ -704,7 +704,11 @@
                 try {
                     const year = examId.replace('ADMISSION_', '') || '2027';
                     const sk = currentDuty.sheetKey || '';
-                    const lockData = (await getJSON(`cpscl_admission_lock_status/${year}`)) || {};
+                    const [dLock, eLock] = await Promise.all([
+                        getJSON(`admission_teacher_assignments/${year}/_lockStatus`),
+                        getJSON(`cpscl_admission_exams/${year}/lockStatus`)
+                    ]);
+                    const lockData = dLock || eLock || {};
                     if (lockData._global === true || (sk && lockData[sk] === true)) {
                         isExamLocked = true;
                     }
@@ -988,7 +992,11 @@
                 try {
                     const y = currentDuty.examId.replace('ADMISSION_', '') || '2027';
                     const sk = currentDuty.sheetKey || '';
-                    const lk = (await getJSON(`cpscl_admission_lock_status/${y}`)) || {};
+                    const [dLk, eLk] = await Promise.all([
+                        getJSON(`admission_teacher_assignments/${y}/_lockStatus`),
+                        getJSON(`cpscl_admission_exams/${y}/lockStatus`)
+                    ]);
+                    const lk = dLk || eLk || {};
                     if (lk._global === true || (sk && lk[sk] === true)) {
                         showToast("Evaluation for this class is locked by Super Admin!", "error");
                         return;
