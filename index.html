@@ -306,12 +306,20 @@
             function getStudentId(st) { return String(st.student_id || st.std_id || st.id || st['Student ID *'] || '').trim(); }
             function getStudentName(st) { return String(st.student_name || st.name_english || st.name || st['Name (English) *'] || 'Student').trim(); }
 
-            let activeCoordinator = null;
+            // Navigation Switcher
+            
+                        let activeCoordinator = null;
 
             async function checkCoordinatorRole() {
                 try {
-                    const cData = await getJSON('admission_coordinator/2027');
+                    // ফায়ারবেসের অনুমোদিত ক্লাউড ফোল্ডার থেকে ইন-চার্জ রিড করা
+                    const [dutiesData, examDutyData] = await Promise.all([
+                        getJSON('admission_teacher_assignments/2027'),
+                        getJSON('exam_teacher_assignments/ADMISSION_2027')
+                    ]);
+                    const cData = dutiesData?._coordinator || examDutyData?._coordinator;
                     activeCoordinator = cData;
+
                     const navMon = document.getElementById('navMonitor');
                     if (!cData || !currentTeacher) {
                         if (navMon) navMon.style.display = 'none';
@@ -321,16 +329,19 @@
                     const cTid = String(cData.teacherId || '').trim().toLowerCase();
                     const myMob = normMobile(currentTeacher.mobile);
                     const cMob = normMobile(cData.teacherMobile);
+                    const myName = getTeacherName(currentTeacher).toLowerCase();
+                    const cName = String(cData.teacherName || '').toLowerCase();
 
-                    // ম্যাচিং লজিক: আইডি অথবা মোবাইল নম্বর যেকোনো একটি মিললেই ইন-চার্জ হিসেবে গণ্য হবে
-                    const isCoord = (myTid && cTid && myTid === cTid) || (myMob && cMob && myMob === cMob);
+                    // ৩-লেয়ার ক্লাউড ম্যাচিং (আইডি, মোবাইল বা নাম)
+                    const isCoord = (myTid && cTid && myTid === cTid) || 
+                                    (myMob && cMob && myMob === cMob) ||
+                                    (myName && cName && (myName.includes(cName) || cName.includes(myName)));
 
                     if (navMon) navMon.style.display = isCoord ? 'flex' : 'none';
                     return isCoord;
                 } catch (e) { return false; }
             }
 
-            // Navigation Switcher
             window.portalSwitchNav = function (navKey) {
                 currentNav = navKey;
                 currentDuty = null;
