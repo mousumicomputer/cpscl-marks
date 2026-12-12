@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -564,7 +564,10 @@
                                 examDate: exam.date || '',
                                 subject: d.subject,
                                 group: d.group,
-                                fullMark: exam.subjects?.[d.subject] || 20
+                                fullMark: exam.subjects?.[d.subject] || 20,
+                                sheetKey: d.sheetKey || '',
+                                markKey: d.markKey || '',
+                                isAdmission: Boolean(d.isAdmission || exam.isAdmission || String(exam.id).startsWith('ADMISSION_'))
                             });
                         });
                     } else if (permAssignments.length > 0) {
@@ -741,15 +744,31 @@
                 currentStudents = groupStudents;
                 }
 
-                // 2. Fetch existing marks (Check both with space and underscore for 100% compatibility)
+                // 2. Fetch existing marks (Check both class-specific key and global key for 100% sync)
                 const safeKey = cleanSubjectKey(subjectName);
                 const underscoreKey = safeKey.replace(/\s+/g, '_');
+                const lowerSub = safeKey.toLowerCase().replace(/[^a-z0-9]/g, '_');
+                const sk = currentDuty.sheetKey || '';
 
-                const [marksDataNormalRaw, marksDataUnderRaw] = await Promise.all([
+                const fetchReqs = [
                     getJSON(`cpscl_exam_marks/${examId}_${safeKey}`),
                     getJSON(`cpscl_exam_marks/${examId}_${underscoreKey}`)
-                ]);
-                const mergedMarks = { ...(marksDataUnderRaw || {}), ...(marksDataNormalRaw || {}) };
+                ];
+                if (sk) {
+                    fetchReqs.push(getJSON(`cpscl_exam_marks/${examId}_${sk}_${lowerSub}`));
+                    fetchReqs.push(getJSON(`cpscl_exam_marks/${examId}_${sk}_${safeKey}`));
+                }
+
+                const marksResults = await Promise.all(fetchReqs);
+                let mergedMarks = {};
+                marksResults.forEach(m => {
+                    if (m && typeof m === 'object') mergedMarks = { ...mergedMarks, ...m };
+                });
+
+                // Auto-bridge yesterday's marks into Super Admin's class drawer
+                if (sk && Object.keys(mergedMarks).length > 0) {
+                    patchJSON(`cpscl_exam_marks/${examId}_${sk}_${lowerSub}`, mergedMarks).catch(() => {});
+                }
 
                 marksMap = {};
                 currentStudents.forEach(st => {
@@ -927,14 +946,25 @@
                 btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Saving...`;
 
                 try {
-                    // 1. Save directly under exact key matching exam.subjects (with spaces)
-                    await patchJSON(`cpscl_exam_marks/${examId}_${exactSubjectKey}`, patch);
+                    const sk = currentDuty.sheetKey || '';
+                    const lowerSub = exactSubjectKey.toLowerCase().replace(/[^a-z0-9]/g, '_');
 
-                    // 2. Also save to underscore key for backward safety
+                    const saveReqs = [
+                        patchJSON(`cpscl_exam_marks/${examId}_${exactSubjectKey}`, patch)
+                    ];
+
                     const underscoreKey = exactSubjectKey.replace(/\s+/g, '_');
                     if (underscoreKey !== exactSubjectKey) {
-                        await patchJSON(`cpscl_exam_marks/${examId}_${underscoreKey}`, patch);
+                        saveReqs.push(patchJSON(`cpscl_exam_marks/${examId}_${underscoreKey}`, patch));
                     }
+
+                    // Directly sync marks into Super Admin Admission Tabulation
+                    if (sk) {
+                        saveReqs.push(patchJSON(`cpscl_exam_marks/${examId}_${sk}_${lowerSub}`, patch));
+                        saveReqs.push(patchJSON(`cpscl_exam_marks/${examId}_${sk}_${exactSubjectKey}`, patch));
+                    }
+
+                    await Promise.all(saveReqs);
 
                     showToast("Success! All marks saved to Live Tabulation cloud.");
                     btn.disabled = false;
