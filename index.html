@@ -177,6 +177,10 @@
             <i class="fa-solid fa-chart-line"></i>
             <span>Duty History</span>
         </button>
+        <button class="nav-item" id="navMonitor" style="display:none;" onclick="window.portalSwitchNav('monitor')">
+            <i class="fa-solid fa-tower-broadcast"></i>
+            <span>Monitoring</span>
+        </button>
         <button class="nav-item" id="navProfile" onclick="window.portalSwitchNav('profile')">
             <i class="fa-solid fa-user-gear"></i>
             <span>Security PIN</span>
@@ -302,6 +306,30 @@
             function getStudentId(st) { return String(st.student_id || st.std_id || st.id || st['Student ID *'] || '').trim(); }
             function getStudentName(st) { return String(st.student_name || st.name_english || st.name || st['Name (English) *'] || 'Student').trim(); }
 
+            let activeCoordinator = null;
+
+            async function checkCoordinatorRole() {
+                try {
+                    const cData = await getJSON('admission_coordinator/2027');
+                    activeCoordinator = cData;
+                    const navMon = document.getElementById('navMonitor');
+                    if (!cData || !currentTeacher) {
+                        if (navMon) navMon.style.display = 'none';
+                        return false;
+                    }
+                    const myTid = getTeacherId(currentTeacher).toLowerCase();
+                    const cTid = String(cData.teacherId || '').trim().toLowerCase();
+                    const myMob = normMobile(currentTeacher.mobile);
+                    const cMob = normMobile(cData.teacherMobile);
+
+                    // ম্যাচিং লজিক: আইডি অথবা মোবাইল নম্বর যেকোনো একটি মিললেই ইন-চার্জ হিসেবে গণ্য হবে
+                    const isCoord = (myTid && cTid && myTid === cTid) || (myMob && cMob && myMob === cMob);
+
+                    if (navMon) navMon.style.display = isCoord ? 'flex' : 'none';
+                    return isCoord;
+                } catch (e) { return false; }
+            }
+
             // Navigation Switcher
             window.portalSwitchNav = function (navKey) {
                 currentNav = navKey;
@@ -310,6 +338,7 @@
                 if (navKey === 'duties') document.getElementById('navDuties').classList.add('active');
                 if (navKey === 'students') document.getElementById('navStudents').classList.add('active');
                 if (navKey === 'history') document.getElementById('navHistory').classList.add('active');
+                if (navKey === 'monitor') document.getElementById('navMonitor')?.classList.add('active');
                 if (navKey === 'profile') document.getElementById('navProfile').classList.add('active');
                 renderApp();
             };
@@ -339,6 +368,13 @@
                     return;
                 }
 
+                checkCoordinatorRole().then(isCoord => {
+                    const chip = document.getElementById('headerUserChip');
+                    if (isCoord && chip && !chip.innerHTML.includes('Coordinator')) {
+                        chip.innerHTML += `<span style="background:#fef3c7; color:#b45309; font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:50px; border:1px solid #fde68a; margin-left:6px;"><i class="fa-solid fa-crown"></i> In-Charge</span>`;
+                    }
+                });
+
                 if (currentDuty) {
                     renderMarksEntryView();
                 } else if (currentNav === 'duties') {
@@ -347,6 +383,8 @@
                     renderStudentsLookupView();
                 } else if (currentNav === 'history') {
                     renderHistoryView();
+                } else if (currentNav === 'monitor') {
+                    renderMonitoringDashboard();
                 } else if (currentNav === 'profile') {
                     renderProfileView();
                 }
@@ -1387,6 +1425,130 @@
                     </div>
                     ${historyCards}
                 `;
+            }
+
+            // -------------------------------------------------------------
+            // VIEW MONITORING: Exam Coordinator Live Progress & Inspector
+            // -------------------------------------------------------------
+            async function renderMonitoringDashboard() {
+                const main = document.getElementById('appMainView');
+                main.innerHTML = `<div class="spinner"><i class="fa-solid fa-circle-notch fa-spin"></i></div>`;
+
+                try {
+                    const year = '2027';
+                    const examId = `ADMISSION_${year}`;
+                    const [candidatesRaw, assignmentsRaw] = await Promise.all([
+                        getJSON(`cpscl_admission_candidates/${year}`),
+                        getJSON(`exam_teacher_assignments/${examId}`)
+                    ]);
+
+                    const candidateSheets = candidatesRaw || {};
+                    const assignments = assignmentsRaw || {};
+                    const dutyKeys = Object.keys(assignments);
+
+                    if (dutyKeys.length === 0) {
+                        main.innerHTML = `<div class="app-card" style="text-align:center; padding:30px; color:#64748b;">No admission exam duties found.</div>`;
+                        return;
+                    }
+
+                    // Calculate live statistics
+                    let totalApplicants = 0;
+                    Object.values(candidateSheets).forEach(sh => {
+                        totalApplicants += (sh.students || []).length;
+                    });
+
+                    // Fetch marks counts for all duties
+                    const dutyCardsData = await Promise.all(dutyKeys.map(async k => {
+                        const d = assignments[k];
+                        const sheetKey = d.sheetKey || '';
+                        const safeKey = cleanSubjectKey(d.subject);
+                        const lowerSub = safeKey.toLowerCase().replace(/[^a-z0-9]/g, '_');
+                        
+                        const marksData = (await getJSON(`cpscl_exam_marks/${examId}_${sheetKey}_${lowerSub}`)) || (await getJSON(`cpscl_exam_marks/${examId}_${safeKey}`)) || {};
+                        const submittedCount = Object.keys(marksData).length;
+
+                        const matchedSheet = candidateSheets[sheetKey];
+                        const totalClassStudents = (matchedSheet && matchedSheet.students) ? matchedSheet.students.length : 0;
+                        const pct = totalClassStudents > 0 ? Math.min(100, Math.round((submittedCount / totalClassStudents) * 100)) : 0;
+
+                        return {
+                            ...d,
+                            submittedCount,
+                            totalClassStudents,
+                            pct
+                        };
+                    }));
+
+                    const cardsHtml = dutyCardsData.map(d => {
+                        const isDone = d.pct >= 100 && d.totalClassStudents > 0;
+                        const statusBadge = isDone 
+                            ? `<span class="tag-pill tag-status-done"><i class="fa-solid fa-check"></i> 100% Graded</span>`
+                            : (d.submittedCount > 0 
+                                ? `<span class="tag-pill" style="background:#eff6ff; color:#1d4ed8; font-weight:800; border:1px solid #bfdbfe;">${d.pct}% Done (${d.submittedCount}/${d.totalClassStudents})</span>`
+                                : `<span class="tag-pill tag-status-pending"><i class="fa-solid fa-clock"></i> Not Started</span>`);
+
+                        return `
+                            <div class="duty-card">
+                                <div class="duty-header">
+                                    <div>
+                                        <h4 style="font-size:1.05rem;">${esc(d.subject)}</h4>
+                                        <div style="font-size:0.78rem; font-weight:700; color:#64748b; margin-top:2px;">
+                                            Class: <strong>${esc(d.group)}</strong>
+                                        </div>
+                                    </div>
+                                    ${statusBadge}
+                                </div>
+                                <div style="margin: 10px 0;">
+                                    <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:800; color:#475569; margin-bottom:4px;">
+                                        <span>Teacher: ${esc(d.teacherName)} (${esc(d.teacherMobile || '—')})</span>
+                                        <span>${d.submittedCount} / ${d.totalClassStudents}</span>
+                                    </div>
+                                    <div style="width:100%; height:8px; background:#f1f5f9; border-radius:50px; overflow:hidden;">
+                                        <div style="width:${d.pct}%; height:100%; background:${isDone ? '#10b981' : '#6366f1'}; border-radius:50px; transition:0.3s;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    main.innerHTML = `
+                        <div style="margin-bottom:14px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <h2 style="font-size:1.15rem; font-weight:800; color:var(--slate-900);">Exam Live Monitoring</h2>
+                                <span class="tag-pill" style="background:#fef3c7; color:#b45309; font-weight:800;"><i class="fa-solid fa-crown"></i> In-Charge</span>
+                            </div>
+                            <p style="font-size:0.78rem; font-weight:600; color:var(--slate-400);">Real-time progress tracker across all exam duties</p>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background:#eff6ff; color:#2563eb;">
+                                    <i class="fa-solid fa-users"></i>
+                                </div>
+                                <div class="stat-meta">
+                                    <h4>${totalApplicants}</h4>
+                                    <span>Applicants</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background:#ecfdf5; color:#059669;">
+                                    <i class="fa-solid fa-clipboard-check"></i>
+                                </div>
+                                <div class="stat-meta">
+                                    <h4>${dutyKeys.length}</h4>
+                                    <span>Exam Subjects</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-title" style="margin-top:16px;">
+                            <i class="fa-solid fa-list-check"></i> All Duties Live Status
+                        </div>
+                        ${cardsHtml}
+                    `;
+                } catch (err) {
+                    main.innerHTML = `<div class="app-card" style="color:var(--danger); font-weight:700;">Failed to load monitoring: ${esc(err.message)}</div>`;
+                }
             }
 
             // -------------------------------------------------------------
