@@ -699,6 +699,17 @@
                 const subjectName = currentDuty.subject;
                 const maxMark = Number(currentDuty.fullMark) || 20;
 
+                // Check Cloud Lock Status (Global & Specific Class)
+                let isExamLocked = false;
+                try {
+                    const year = examId.replace('ADMISSION_', '') || '2027';
+                    const sk = currentDuty.sheetKey || '';
+                    const lockData = (await getJSON(`cpscl_admission_lock_status/${year}`)) || {};
+                    if (lockData._global === true || (sk && lockData[sk] === true)) {
+                        isExamLocked = true;
+                    }
+                } catch (e) {}
+
                 // --- Admission Exam: Dynamically auto-resolve applicant roster from cloud (Zero Hardcoding) ---
                 if (examId.startsWith('ADMISSION_') || currentDuty.isAdmission) {
                     // Admission Exam: Dynamically auto-resolve applicant roster from cloud (Zero Hardcoding)
@@ -858,7 +869,7 @@
                                 <span class="student-id">ID: <strong>${esc(sid)}</strong> <span class="student-history-hint"><i class="fa-solid fa-clock-rotate-left"></i> History</span></span>
                             </div>
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <input type="number" inputmode="decimal" pattern="[0-9]*" step="any" class="mark-input${isInvalid ? ' invalid' : ''}" id="mark_${esc(sid)}" value="${esc(val)}" min="0" max="${maxMark}" placeholder="0" oninput="window.portalHandleMarkInput(this, '${esc(sid)}')" onchange="window.portalHandleMarkInput(this, '${esc(sid)}')">
+                                <input type="number" inputmode="decimal" pattern="[0-9]*" step="any" class="mark-input${isInvalid ? ' invalid' : ''}" id="mark_${esc(sid)}" value="${esc(val)}" min="0" max="${maxMark}" placeholder="0" ${isExamLocked ? 'disabled style="background:#f1f5f9; cursor:not-allowed;"' : ''} oninput="window.portalHandleMarkInput(this, '${esc(sid)}')" onchange="window.portalHandleMarkInput(this, '${esc(sid)}')">
                                 <span style="font-size:0.75rem; font-weight:800; color:#94a3b8;">/${maxMark}</span>
                             </div>
                         </div>`;
@@ -897,7 +908,22 @@
                         No students match your search query.
                     </div>
 
-                    ${currentStudents.length > 0 ? `
+                    ${isExamLocked ? `
+                    <div style="background:#fef2f2; border:1.5px solid #fca5a5; border-radius:14px; padding:12px 16px; margin-bottom:12px; display:flex; align-items:center; gap:10px; color:#991b1b; font-weight:700; font-size:0.85rem;">
+                        <i class="fa-solid fa-lock" style="font-size:1.3rem;"></i>
+                        <div>
+                            <div>Evaluation Locked by Super Admin</div>
+                            <div style="font-size:0.75rem; font-weight:600; color:#b91c1c; margin-top:2px;">This class evaluation has been finalized and locked. Marks cannot be altered.</div>
+                        </div>
+                    </div>` : ''}
+
+                    ${currentStudents.length > 0 ? (isExamLocked ? `
+                    <div class="floating-action-bar" style="background:#fef2f2; border-color:#fca5a5;">
+                        <div style="font-size:0.82rem; font-weight:800; color:#991b1b;">
+                            <i class="fa-solid fa-lock"></i> Class Evaluation Closed (Read-Only)
+                        </div>
+                        <span class="tag-pill tag-status-done"><i class="fa-solid fa-shield-halved"></i> Protected</span>
+                    </div>` : `
                     <div class="floating-action-bar">
                         <div style="font-size:0.8rem; font-weight:800; color:#475569;">
                             <i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);"></i> Ready to sync
@@ -905,7 +931,7 @@
                         <button class="btn btn-success" style="height:42px; padding:0 22px;" id="saveMarksBtn" onclick="window.portalSubmitMarks()">
                             <i class="fa-solid fa-floppy-disk"></i> Save &amp; Submit Marks
                         </button>
-                    </div>` : ''}
+                    </div>`) : ''}
                 `;
             }
 
@@ -959,6 +985,15 @@
             // Marks Submit: Strict Dynamic Validation + Saves to Exact Key (Preserving Spaces for Live Tabulation!)
             window.portalSubmitMarks = async function () {
                 const btn = document.getElementById('saveMarksBtn');
+                try {
+                    const y = currentDuty.examId.replace('ADMISSION_', '') || '2027';
+                    const sk = currentDuty.sheetKey || '';
+                    const lk = (await getJSON(`cpscl_admission_lock_status/${y}`)) || {};
+                    if (lk._global === true || (sk && lk[sk] === true)) {
+                        showToast("Evaluation for this class is locked by Super Admin!", "error");
+                        return;
+                    }
+                } catch(e) {}
                 const maxMark = Number(currentDuty.fullMark) || 20;
                 const examId = currentDuty.examId;
                 const exactSubjectKey = cleanSubjectKey(currentDuty.subject); // Space preserved!
