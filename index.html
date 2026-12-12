@@ -744,30 +744,44 @@
                 currentStudents = groupStudents;
                 }
 
-                // 2. Fetch existing marks (Check both class-specific key and global key for 100% sync)
+                // 2. Fetch existing marks (Strict Obedience to Super Admin Class Drawer)
                 const safeKey = cleanSubjectKey(subjectName);
                 const underscoreKey = safeKey.replace(/\s+/g, '_');
                 const lowerSub = safeKey.toLowerCase().replace(/[^a-z0-9]/g, '_');
                 const sk = currentDuty.sheetKey || '';
 
-                const fetchReqs = [
-                    getJSON(`cpscl_exam_marks/${examId}_${safeKey}`),
-                    getJSON(`cpscl_exam_marks/${examId}_${underscoreKey}`)
-                ];
-                if (sk) {
-                    fetchReqs.push(getJSON(`cpscl_exam_marks/${examId}_${sk}_${lowerSub}`));
-                    fetchReqs.push(getJSON(`cpscl_exam_marks/${examId}_${sk}_${safeKey}`));
-                }
-
-                const marksResults = await Promise.all(fetchReqs);
                 let mergedMarks = {};
-                marksResults.forEach(m => {
-                    if (m && typeof m === 'object') mergedMarks = { ...mergedMarks, ...m };
-                });
 
-                // Auto-bridge yesterday's marks into Super Admin's class drawer
-                if (sk && Object.keys(mergedMarks).length > 0) {
-                    patchJSON(`cpscl_exam_marks/${examId}_${sk}_${lowerSub}`, mergedMarks).catch(() => {});
+                if (sk) {
+                    // Super Admin class drawer is the 100% single source of truth!
+                    const [classMarksLower, classMarksExact] = await Promise.all([
+                        getJSON(`cpscl_exam_marks/${examId}_${sk}_${lowerSub}`),
+                        getJSON(`cpscl_exam_marks/${examId}_${sk}_${safeKey}`)
+                    ]);
+                    mergedMarks = { ...(classMarksExact || {}), ...(classMarksLower || {}) };
+
+                    // Permanently delete any ghost marks lingering in legacy back-door storage
+                    const legacyMarks = await getJSON(`cpscl_exam_marks/${examId}_${safeKey}`);
+                    if (legacyMarks && typeof legacyMarks === 'object') {
+                        const cleanupPatch = {};
+                        let needsCleanup = false;
+                        Object.keys(legacyMarks).forEach(sid => {
+                            if (!mergedMarks[sid]) {
+                                cleanupPatch[sid] = null;
+                                needsCleanup = true;
+                            }
+                        });
+                        if (needsCleanup) {
+                            patchJSON(`cpscl_exam_marks/${examId}_${safeKey}`, cleanupPatch).catch(() => {});
+                            patchJSON(`cpscl_exam_marks/${examId}_${underscoreKey}`, cleanupPatch).catch(() => {});
+                        }
+                    }
+                } else {
+                    const [marksDataNormalRaw, marksDataUnderRaw] = await Promise.all([
+                        getJSON(`cpscl_exam_marks/${examId}_${safeKey}`),
+                        getJSON(`cpscl_exam_marks/${examId}_${underscoreKey}`)
+                    ]);
+                    mergedMarks = { ...(marksDataUnderRaw || {}), ...(marksDataNormalRaw || {}) };
                 }
 
                 marksMap = {};
